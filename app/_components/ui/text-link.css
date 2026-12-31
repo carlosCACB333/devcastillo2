@@ -1,0 +1,23 @@
+@layer components {
+  .text-link {
+    @apply relative inline-flex h-fit w-fit items-center rounded-xl font-medium underline-offset-4;
+    color: var(--foreground);
+    text-decoration-thickness: 1.5px;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 100ms ease;
+
+    @media (hover: hover) {
+      &:hover {
+        @apply decoration-muted/50 underline;
+      }
+    }
+
+    &:active {
+      @apply decoration-muted underline;
+    }
+
+    &:focus-visible {
+      @apply ring-accent ring-offset-background ring-2 ring-offset-2 outline-none;
+    }
+  }
+}

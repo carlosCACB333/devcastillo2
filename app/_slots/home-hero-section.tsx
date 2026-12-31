@@ -1,19 +1,15 @@
-import { Chip, Link } from '@heroui/react';
 import { Route } from 'next';
 import { CardSimple } from '../_components/card-simple';
 import { LinkedinIcon } from '../_components/icons';
-import { ButtonLink } from '../_components/ui/button-link';
-import { NextLink } from '../_components/ui/next-link';
 import { profile } from '../_data/portfolio';
+import { ButtonLink, Chip, ExternalIcon, TextLink } from '@/app/_components/ui';
 
 export const HeroSection = () => {
   return (
     <div className='grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start'>
       <div id='sobre-mi' className='space-y-8'>
         <div className='space-y-5'>
-          <Chip size='sm' variant='soft'>
-            Disponible para proyectos full-stack y backend
-          </Chip>
+          <Chip>Disponible para proyectos full-stack y backend</Chip>
           <div className='space-y-4'>
             <h1 className='max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl'>{profile.name}</h1>
             <p className='max-w-2xl text-lg leading-8 sm:text-xl'>{profile.role}</p>
@@ -25,7 +21,7 @@ export const HeroSection = () => {
           <ButtonLink className={`space-x-1`} href={profile.linkedin as Route} size='lg' target='_blank'>
             <LinkedinIcon />
             Ver LinkedIn
-            <Link.Icon />
+            <ExternalIcon />
           </ButtonLink>
           <ButtonLink href={profile.cv as Route} size='lg' variant='secondary'>
             Ver CV
@@ -35,15 +31,15 @@ export const HeroSection = () => {
         <div className='text-muted flex flex-wrap gap-3 text-sm'>
           <span>{profile.location}</span>
           <span>·</span>
-          <NextLink href={profile.github as Route} className='text-muted' target='_blank'>
+          <TextLink href={profile.github as Route} target='_blank'>
             GitHub
-            <Link.Icon />
-          </NextLink>
+            <ExternalIcon />
+          </TextLink>
           <span>·</span>
-          <NextLink href={`mailto:${profile.email}`} className='text-muted' target='_blank'>
+          <TextLink href={`mailto:${profile.email}`} target='_blank'>
             {profile.email}
-            <Link.Icon />
-          </NextLink>
+            <ExternalIcon />
+          </TextLink>
         </div>
       </div>
 

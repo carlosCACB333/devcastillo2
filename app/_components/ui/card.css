@@ -1,0 +1,14 @@
+@layer components {
+  .card {
+    @apply bg-surface relative flex flex-col gap-3 rounded-3xl border border-(--app-border) p-4 backdrop-blur-xl;
+    box-shadow: var(--surface-shadow);
+  }
+
+  .card-content {
+    @apply flex flex-1 flex-col gap-1;
+  }
+
+  .card-footer {
+    @apply flex items-center;
+  }
+}

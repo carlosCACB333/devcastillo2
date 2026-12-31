@@ -1,6 +1,6 @@
 import { cacheLife } from 'next/cache';
 import { profile } from '../_data/portfolio';
-import { NextLink } from './ui/next-link';
+import { TextLink } from '@/app/_components/ui';
 
 export const Footer = async () => {
   'use cache';
@@ -15,9 +15,9 @@ export const Footer = async () => {
           © {year} {profile.name}. Todos los derechos reservados.
         </div>
         <div className='flex gap-4'>
-          <NextLink href='/projects'>Proyectos</NextLink>
-          <NextLink href='/blog'>Blog</NextLink>
-          <NextLink href='/certificates'>Certificados</NextLink>
+          <TextLink href='/projects'>Proyectos</TextLink>
+          <TextLink href='/blog'>Blog</TextLink>
+          <TextLink href='/certificates'>Certificados</TextLink>
         </div>
       </div>
     </footer>

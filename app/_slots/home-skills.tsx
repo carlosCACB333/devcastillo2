@@ -1,7 +1,7 @@
-import { Chip } from '@heroui/react';
 import { CardSimple } from '../_components/card-simple';
 import { skillGroups } from '../_data/portfolio';
 import { SectionHeading } from './section-heading';
+import { Chip } from '@/app/_components/ui';
 
 export const HomeSkills = () => {
   return (
@@ -17,9 +17,7 @@ export const HomeSkills = () => {
           <CardSimple key={group.title} title={group.title}>
             <div className='flex flex-wrap gap-2'>
               {group.items.map((item) => (
-                <Chip key={item} size='sm' variant='soft'>
-                  {item}
-                </Chip>
+                <Chip key={item}>{item}</Chip>
               ))}
             </div>
           </CardSimple>

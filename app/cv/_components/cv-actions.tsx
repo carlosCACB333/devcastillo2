@@ -1,7 +1,7 @@
 'use client';
 
 import { DownloadIcon, PrinterIcon } from '@/app/_components/icons';
-import { Button } from '@heroui/react';
+import { Button } from '@/app/_components/ui';
 
 /**
  * Abre el diálogo de impresión en A3, igual que se ve en pantalla.

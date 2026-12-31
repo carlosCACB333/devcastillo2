@@ -1,4 +1,4 @@
-import { Skeleton } from '@heroui/react';
+import { Skeleton } from '@/app/_components/ui';
 
 export default function Loading() {
   return (

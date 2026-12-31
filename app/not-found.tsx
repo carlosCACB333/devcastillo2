@@ -1,4 +1,4 @@
-import { NextLink } from './_components/ui/next-link';
+import { TextLink } from '@/app/_components/ui';
 
 export default function NotFound() {
   return (
@@ -15,7 +15,7 @@ export default function NotFound() {
         </div>
 
         <div className='flex justify-center'>
-          <NextLink href='/'>Volver al inicio</NextLink>
+          <TextLink href='/'>Volver al inicio</TextLink>
         </div>
       </div>
     </main>

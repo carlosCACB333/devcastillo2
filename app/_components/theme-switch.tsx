@@ -1,9 +1,9 @@
 'use client';
 
-import { Button } from '@heroui/react';
 import { useTheme } from 'next-themes';
 import { useMounted } from '../_hooks/use-mounted';
 import { MoonIcon, SunIcon } from './icons';
+import { Button } from '@/app/_components/ui';
 
 export const ThemeSwitch = () => {
   const { theme, systemTheme, setTheme } = useTheme();
@@ -21,7 +21,7 @@ export const ThemeSwitch = () => {
       onClick={() => setTheme(showDark ? 'light' : 'dark')}
       size='sm'
       variant='ghost'
-      isDisabled={!isMounted}
+      disabled={!isMounted}
     >
       {showDark ? <SunIcon /> : <MoonIcon />}
     </Button>

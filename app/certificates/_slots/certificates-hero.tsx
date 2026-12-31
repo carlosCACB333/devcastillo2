@@ -1,12 +1,10 @@
-import { Chip } from '@heroui/react';
+import { Chip } from '@/app/_components/ui';
 
 export const CertificatesHero = () => {
   return (
     <div className='flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'>
       <div className='max-w-3xl space-y-5'>
-        <Chip size='sm' variant='soft'>
-          Certificaciones verificadas
-        </Chip>
+        <Chip>Certificaciones verificadas</Chip>
         <div className='space-y-4'>
           <h1 className='text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl'>
             Certificados y formación continua

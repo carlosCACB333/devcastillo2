@@ -1,8 +1,8 @@
-import { Card } from '@heroui/react';
 import { Route } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode } from 'react';
+import { Card, CardContent, CardFooter } from '@/app/_components/ui';
 
 interface Props {
   caption?: ReactNode;
@@ -58,15 +58,15 @@ export const CardSimple = ({
         </div>
       )}
       <div className={`${padding ? 'space-y-6 p-6 md:p-8' : ''} ${href ? 'pointer-events-none' : ''}`}>
-        <Card.Content className='space-y-3'>
+        <CardContent className='space-y-3'>
           {caption && <div className='text-muted text-xs font-semibold tracking-[0.24em] uppercase'>{caption}</div>}
           {title && <div className={`${TITLE_SIZES[titleSize]} font-semibold tracking-tight`}>{title}</div>}
           {children && <div className='text-foreground-2 text-sm leading-7'>{children}</div>}
-        </Card.Content>
+        </CardContent>
         {footer && (
           <>
             <div className='border-t' />
-            <Card.Footer className='[&_a]:pointer-events-auto [&_a]:relative [&_a]:z-30'>{footer}</Card.Footer>
+            <CardFooter className='[&_a]:pointer-events-auto [&_a]:relative [&_a]:z-30'>{footer}</CardFooter>
           </>
         )}
       </div>

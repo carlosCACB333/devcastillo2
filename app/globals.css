@@ -1,12 +1,30 @@
 @import 'tailwindcss';
-@import '@heroui/styles';
+@import './_components/ui/styles.css';
+
+/* `dark:` sigue la clase que pone next-themes, no la preferencia del sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     /* Altura fija de la navbar en md+ (sin el borde inferior de 1px). Base de los elementos sticky. */
     --nav-height: 4rem;
 
-    /* custom */
+    color-scheme: light;
+
+    /* Colores del tema */
+    --background: oklch(0.9702 0 0);
+    --foreground: oklch(0.2103 0.0059 285.89);
+    --surface: #fff;
+    --surface-tertiary: oklch(0.9373 0.0013 286.37);
+    --muted: oklch(0.5517 0.0138 285.94);
+    --default: oklch(0.94 0.001 286.375);
+    --border: oklch(0.9 0.004 286.32);
+    --accent: oklch(0.6204 0.195 253.83);
+    --accent-foreground: oklch(0.9911 0 0);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 70%, var(--foreground) 30%);
+    --surface-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px 0 rgb(0 0 0 / 0.04);
+
+    /* Fondo y bordes propios */
     --app-body-bg:
       radial-gradient(circle at top, rgba(99, 102, 241, 0.1), transparent 36%),
       linear-gradient(180deg, #f8fafc 0%, #f1f5f9 55%, #e2e8f0 100%);
@@ -15,15 +33,40 @@
   }
 
   .dark {
-    /* global HeroUI variables */
-    --surface: rgba(255, 255, 255, 0.05);
+    color-scheme: dark;
 
-    /* custom */
+    --background: oklch(0.12 0.005 285.823);
+    --foreground: oklch(0.9911 0 0);
+    --surface: rgba(255, 255, 255, 0.05);
+    --surface-tertiary: oklch(0.2721 0.0024 247.91);
+    --muted: oklch(0.705 0.015 286.067);
+    --default: oklch(0.274 0.006 286.033);
+    --border: oklch(0.28 0.006 286.033);
+    --accent-soft-foreground: color-mix(in oklab, var(--accent) 80%, var(--foreground) 30%);
+    --surface-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 1px 2px 0 rgb(0 0 0 / 0.4);
+
+    /* Fondo y bordes propios */
     --app-body-bg:
       radial-gradient(circle at top, rgba(148, 163, 184, 0.12), transparent 32%),
       linear-gradient(180deg, #0a0a0f 0%, #0e0e14 42%, #111218 100%);
     --app-border: rgba(255, 255, 255, 0.12);
     --app-blob: rgba(255, 255, 255, 0.08);
+  }
+
+  /* Se calculan en ambos temas a partir de los colores de arriba. */
+  :root,
+  .dark {
+    --default-hover: color-mix(in oklab, var(--default) 96%, var(--foreground) 4%);
+    --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
+    --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--accent-foreground) 10%);
+  }
+
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -43,17 +86,16 @@
   }
 }
 
-@theme {
-  /* custom */
-  --color-foreground-2: color-mix(in lab, var(--color-foreground) 80%, transparent);
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-muted: var(--muted);
+  --color-default: var(--default);
+  --color-accent: var(--accent);
 }
 
-@layer components {
-  /* overrides */
-  .card--default {
-    @apply border border-(--app-border) backdrop-blur-xl;
-  }
-  .chip--default {
-    @apply text-foreground/70 border border-(--app-border) backdrop-blur-xl;
-  }
+@theme {
+  --color-foreground-2: color-mix(in lab, var(--color-foreground) 80%, transparent);
 }

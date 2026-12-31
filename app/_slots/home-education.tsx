@@ -1,7 +1,7 @@
-import { Chip } from '@heroui/react';
 import { CardSimple } from '../_components/card-simple';
 import { education } from '../_data/portfolio';
 import { SectionHeading } from './section-heading';
+import { Chip } from '@/app/_components/ui';
 
 export const HomeEducation = () => {
   return (
@@ -18,9 +18,7 @@ export const HomeEducation = () => {
         {education.map((item) => (
           <CardSimple key={`${item.institution}-${item.title}`} title={item.institution} caption={item.title}>
             <div className='mb-3 flex items-center gap-2'>
-              <Chip size='sm' variant='soft'>
-                {item.period}
-              </Chip>
+              <Chip>{item.period}</Chip>
             </div>
             <p className='text-foreground-2 text-sm leading-7'>{item.description}</p>
           </CardSimple>

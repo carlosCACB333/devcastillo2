@@ -1,17 +1,9 @@
-import { ButtonVariants, buttonVariants } from '@heroui/styles';
 import { Route } from 'next';
 import NextLink, { LinkProps } from 'next/link';
+import { ButtonVariants, buttonVariants } from './button';
 
-interface Props extends LinkProps<Route>, ButtonVariants {}
+type Props = LinkProps<Route> & ButtonVariants;
 
-export const ButtonLink = ({ isIconOnly, fullWidth, size, variant, className, ...linkProps }: Props) => {
-  const btnClass = buttonVariants({
-    variant,
-    size,
-    isIconOnly,
-    fullWidth,
-    className,
-  });
-
-  return <NextLink {...linkProps} className={btnClass} />;
-};
+export const ButtonLink = ({ isIconOnly, size, variant, className, ...linkProps }: Props) => (
+  <NextLink {...linkProps} className={buttonVariants({ variant, size, isIconOnly, className })} />
+);

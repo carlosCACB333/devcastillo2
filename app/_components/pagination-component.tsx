@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { PaginationInfo } from '../_types';
-import { buttonVariants } from '@heroui/styles';
 import { UrlQueryBuilder } from '../_utils/url';
 import { Route } from 'next';
+import { buttonVariants } from '@/app/_components/ui';
 
 interface Props {
   pagination: PaginationInfo;

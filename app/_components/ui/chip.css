@@ -1,0 +1,6 @@
+@layer components {
+  .chip {
+    @apply text-foreground/70 inline-flex w-fit shrink-0 items-center rounded-2xl border border-(--app-border) px-1.5 text-xs leading-5 font-medium backdrop-blur-xl;
+    background-color: var(--default-soft);
+  }
+}

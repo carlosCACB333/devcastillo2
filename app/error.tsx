@@ -1,8 +1,7 @@
 'use client';
 
-import { Button } from '@heroui/react';
-import { NextLink } from './_components/ui/next-link';
 import { AlertCircleIcon } from './_components/icons';
+import { Button, TextLink } from '@/app/_components/ui';
 
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
@@ -20,10 +19,10 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         </div>
 
         <div className='flex flex-col items-center justify-center gap-3 sm:flex-row'>
-          <Button variant='secondary' size='lg' onPress={() => reset()}>
+          <Button variant='secondary' size='lg' onClick={() => reset()}>
             Intentar de nuevo
           </Button>
-          <NextLink href={'/'}>Volver al inicio</NextLink>
+          <TextLink href={'/'}>Volver al inicio</TextLink>
         </div>
       </div>
     </main>

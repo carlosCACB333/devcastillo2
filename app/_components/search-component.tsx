@@ -1,7 +1,7 @@
-import { Button, Chip } from '@heroui/react';
 import { Route } from 'next';
 import Form from 'next/form';
 import { CardSimple } from './card-simple';
+import { Button, Chip } from '@/app/_components/ui';
 
 interface Props {
   defaultQuery?: string;
@@ -39,9 +39,7 @@ export const SearchComponent = ({ defaultQuery, totalCount, action, title, descr
       </div>
 
       <div className='mt-4 flex flex-wrap items-center gap-3 text-sm'>
-        <Chip size='sm' variant='soft'>
-          {totalCount} resultados
-        </Chip>
+        <Chip>{totalCount} resultados</Chip>
         <span className='text-foreground-2'>
           {defaultQuery !== '' ? `Mostrando resultados para "${defaultQuery}"` : 'Mostrando todos los resultados'}
         </span>

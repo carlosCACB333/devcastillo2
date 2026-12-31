@@ -1,4 +1,3 @@
-import { buttonVariants, Chip } from '@heroui/react';
 import { Route } from 'next';
 import Link from 'next/link';
 import { CardSimple } from '../../_components/card-simple';
@@ -6,6 +5,7 @@ import { GithubIcon, WorldIcon } from '../../_components/icons';
 import { PaginationComponent } from '../../_components/pagination-component';
 import { PaginationInfo } from '../../_types';
 import { ProjectSearchResult } from '../_services/search-projects';
+import { buttonVariants, Chip } from '@/app/_components/ui';
 
 interface Props {
   projects: ProjectSearchResult[];
@@ -56,7 +56,7 @@ export const ProjectsResults = ({ projects, pagination, q = '', btnClassName }: 
                 </div>
               }
               imageCaption={
-                <Chip size='sm' variant='soft' className='bg-white/90 text-slate-900'>
+                <Chip className='bg-white/90 text-slate-900'>
                   #{String(pagination.showingStart + index).padStart(2, '0')}
                 </Chip>
               }
@@ -66,9 +66,7 @@ export const ProjectsResults = ({ projects, pagination, q = '', btnClassName }: 
               {project.skills.length > 0 && (
                 <div className='flex flex-wrap gap-2 pt-2'>
                   {project.skills.map((skill) => (
-                    <Chip key={skill.id} size='sm' variant='soft'>
-                      {skill.name}
-                    </Chip>
+                    <Chip key={skill.id}>{skill.name}</Chip>
                   ))}
                 </div>
               )}

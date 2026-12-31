@@ -1,9 +1,9 @@
-import { Chip } from '@heroui/react';
 import { Route } from 'next';
 import { CardSimple } from '../../_components/card-simple';
 import { PaginationComponent } from '../../_components/pagination-component';
 import { PaginationInfo } from '../../_types';
 import { CertificationSearchResult } from '../_services/search-certificates';
+import { Chip } from '@/app/_components/ui';
 
 interface Props {
   certifications: CertificationSearchResult[];
@@ -24,7 +24,7 @@ export const CertificatesResults = ({ certifications, pagination, q = '' }: Prop
               imageSrc={certification.picture.url}
               href={certification.picture.url as Route}
               imageCaption={
-                <Chip size='sm' variant='soft' className='bg-white/90 text-slate-900'>
+                <Chip className='bg-white/90 text-slate-900'>
                   #{String(pagination.showingStart + index).padStart(2, '0')}
                 </Chip>
               }

@@ -1,0 +1,10 @@
+/*
+ * Estilos de los componentes de esta carpeta.
+ * Van en la capa `components`: cualquier utilidad de Tailwind pasada por `className` tiene prioridad.
+ * Los colores (`--accent`, `--surface`…) se definen en `globals.css`.
+ */
+@import './button.css';
+@import './card.css';
+@import './chip.css';
+@import './skeleton.css';
+@import './text-link.css';

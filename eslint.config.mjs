@@ -7,6 +7,23 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
+  {
+    files: ['app/**/*.{ts,tsx}'],
+    ignores: ['app/_components/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/_components/ui/*', './ui/*', '../ui/*'],
+              message: "Importa los componentes base desde '@/app/_components/ui'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

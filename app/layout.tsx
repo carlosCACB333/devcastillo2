@@ -1,4 +1,3 @@
-import { Spinner } from '@heroui/react';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
@@ -12,6 +11,7 @@ import { alternatesWith, personJsonLd, siteDescription, siteKeywords, siteUrl } 
 import { profile } from './_data/portfolio';
 import './globals.css';
 import { Providers } from './providers';
+import { Spinner } from '@/app/_components/ui';
 
 export default function RootLayout({
   children,
