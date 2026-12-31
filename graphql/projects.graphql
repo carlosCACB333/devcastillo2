@@ -1,43 +1,24 @@
-fragment ProjectFields on Project {
-  id
-  slug
-  title
-  abstract
-  gitHub
-  webSide
-  pictures {
-    id
-    url
-    width
-    height
-  }
-  skills {
-    id
-    name
-    icon
-  }
-}
-
-query searchProjects($search: String!, $first: Int!, $skip: Int!, $stage: Stage!) {
-  projectsConnection(
-    where: { OR: [{ title_contains: $search }, { abstract_contains: $search }, { detail_contains: $search }] }
-    orderBy: publishedAt_DESC
-    first: $first
-    skip: $skip
-    stage: $stage
-  ) {
+query listProjects($first: Int!, $skip: Int!, $stage: Stage!) {
+  projectsConnection(orderBy: publishedAt_DESC, first: $first, skip: $skip, stage: $stage) {
     edges {
       node {
-        ...ProjectFields
+        id
+        title
+        abstract
+        detail
+        gitHub
+        webSide
+        pictures(first: 1) {
+          url
+        }
+        skills {
+          id
+          name
+        }
       }
     }
     pageInfo {
       hasNextPage
-      hasPreviousPage
-      pageSize
-    }
-    aggregate {
-      count
     }
   }
 }

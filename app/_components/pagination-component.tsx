@@ -13,24 +13,38 @@ interface Props {
 export const PaginationComponent = ({ pagination, path, q }: Props) => {
   const linkClass = buttonVariants({ variant: 'ghost', size: 'sm' });
   const baseHref = UrlQueryBuilder.create(path).set('q', q || '');
-  const prevHref = pagination.hasPreviousPage ? baseHref.set('page', pagination.currentPage - 1).build() : '#';
-  const nextHref = pagination.hasNextPage ? baseHref.set('page', pagination.currentPage + 1).build() : '#';
+  const pageHref = (page: number) => baseHref.set('page', page).build();
 
   return (
-    <div className='flex flex-col items-center justify-between gap-4 rounded-[1.5rem] border border-(--app-border) px-6 py-4 sm:flex-row'>
+    <nav
+      aria-label='Paginación'
+      className='flex flex-col items-center justify-between gap-4 rounded-[1.5rem] border border-(--app-border) px-6 py-4 sm:flex-row'
+    >
       <div className='text-foreground-2 text-sm'>
         Página {pagination.currentPage} de {pagination.totalPages}
       </div>
 
       <div className='flex flex-wrap items-center gap-2'>
-        <Link href={prevHref} aria-disabled={!pagination.hasPreviousPage} className={linkClass}>
-          Anterior
-        </Link>
+        {pagination.hasPreviousPage ? (
+          <Link href={pageHref(pagination.currentPage - 1)} className={linkClass}>
+            Anterior
+          </Link>
+        ) : (
+          <span aria-disabled='true' className={linkClass}>
+            Anterior
+          </span>
+        )}
 
-        <Link href={nextHref} aria-disabled={!pagination.hasNextPage} className={linkClass}>
-          Siguiente
-        </Link>
+        {pagination.hasNextPage ? (
+          <Link href={pageHref(pagination.currentPage + 1)} className={linkClass}>
+            Siguiente
+          </Link>
+        ) : (
+          <span aria-disabled='true' className={linkClass}>
+            Siguiente
+          </span>
+        )}
       </div>
-    </div>
+    </nav>
   );
 };

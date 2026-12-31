@@ -1,7 +1,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
-import { Suspense } from 'react';
 import { Footer } from './_components/footer';
 import { JsonLd } from './_components/json-ld';
 import { NavBar } from './_components/nav-bar';
@@ -11,7 +10,6 @@ import { alternatesWith, personJsonLd, siteDescription, siteKeywords, siteUrl } 
 import { profile } from './_data/portfolio';
 import './globals.css';
 import { Providers } from './providers';
-import { Spinner } from '@/app/_components/ui';
 
 export default function RootLayout({
   children,
@@ -48,7 +46,7 @@ export default function RootLayout({
           <div className='relative flex flex-1 flex-col overflow-clip'>
             <div className='pointer-events-none absolute inset-x-0 top-0 -z-10 h-128 bg-[radial-gradient(circle_at_top_left,rgba(129,140,248,0.16),transparent_38%),radial-gradient(circle_at_top_right,rgba(148,163,184,0.16),transparent_28%)] print:hidden' />
             <div className='pointer-events-none absolute top-40 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-(--app-blob) blur-3xl print:hidden' />
-            <Suspense fallback={<Spinner />}>{children}</Suspense>
+            {children}
           </div>
           <Footer />
         </Providers>

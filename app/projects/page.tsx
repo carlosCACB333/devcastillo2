@@ -2,36 +2,20 @@ import { pageMetadata } from '@/app/_config/seo';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { SearchPageShell } from '../_components/search-page-shell';
-import { SearchResultsSkeleton } from '../_components/search-results-skeleton';
-import { parseSearchParams } from '../_utils/search-params';
-import { searchProjectsService } from './_services/search-projects';
+import { ProjectsBrowser, ProjectsView } from './_components/projects-browser';
+import { getProjects } from './_services/get-projects';
 import { ProjectsHero } from './_slots/projects-hero';
-import { ProjectsResults } from './_slots/projects-results';
-import { ProjectsSearchSection } from './_slots/projects-search-section';
-import { ProjectsSummary } from './_slots/projects-summary';
 
-export default function ProjectsPage({ searchParams }: PageProps<'/projects'>) {
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+
   return (
     <SearchPageShell>
       <ProjectsHero />
-      <Suspense fallback={<SearchResultsSkeleton />}>
-        <ProjectsSearch searchParams={searchParams} />
+      <Suspense fallback={<ProjectsView projects={projects} />}>
+        <ProjectsBrowser projects={projects} />
       </Suspense>
     </SearchPageShell>
-  );
-}
-
-/** Lee `searchParams` dentro de <Suspense> para que el hero forme parte del App Shell. */
-async function ProjectsSearch({ searchParams }: Pick<PageProps<'/projects'>, 'searchParams'>) {
-  const { page, q } = parseSearchParams(await searchParams);
-  const { projects, pagination } = await searchProjectsService({ q, page });
-
-  return (
-    <>
-      <ProjectsSearchSection defaultQuery={q} totalCount={pagination.totalCount} />
-      <ProjectsSummary q={q} totalCount={pagination.totalCount} />
-      <ProjectsResults projects={projects} pagination={pagination} q={q} />
-    </>
   );
 }
 

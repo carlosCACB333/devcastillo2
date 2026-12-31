@@ -4,11 +4,11 @@ import { CardSimple } from '../../_components/card-simple';
 import { GithubIcon, WorldIcon } from '../../_components/icons';
 import { PaginationComponent } from '../../_components/pagination-component';
 import { PaginationInfo } from '../../_types';
-import { ProjectSearchResult } from '../_services/search-projects';
+import type { ProjectItem } from '../_services/get-projects';
 import { buttonVariants, Chip } from '@/app/_components/ui';
 
 interface Props {
-  projects: ProjectSearchResult[];
+  projects: ProjectItem[];
   pagination: PaginationInfo;
   q?: string;
   btnClassName?: string;

@@ -13,57 +13,32 @@ export enum Stage {
   Published = 'PUBLISHED'
 }
 
-export type SearchCertificationsQueryVariables = Exact<{
-  search: string;
+export type ListCertificationsQueryVariables = Exact<{
   first: number;
   skip: number;
   stage: Stage;
 }>;
 
 
-export type SearchCertificationsQuery = { certificationsConnection: { edges: Array<{ cursor: string, node: { id: string, name: string, picture: { url: string } } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, startCursor: string | null, endCursor: string | null, pageSize: number | null }, aggregate: { count: number } } };
+export type ListCertificationsQuery = { certificationsConnection: { edges: Array<{ node: { id: string, name: string, picture: { url: string } } }>, pageInfo: { hasNextPage: boolean } } };
 
-export type ProjectFieldsFragment = { id: string, slug: string, title: string, abstract: string, gitHub: string | null, webSide: string | null, pictures: Array<{ id: string, url: string, width: number | null, height: number | null }>, skills: Array<{ id: string, name: string, icon: string | null }> };
-
-export type SearchProjectsQueryVariables = Exact<{
-  search: string;
+export type ListProjectsQueryVariables = Exact<{
   first: number;
   skip: number;
   stage: Stage;
 }>;
 
 
-export type SearchProjectsQuery = { projectsConnection: { edges: Array<{ node: { id: string, slug: string, title: string, abstract: string, gitHub: string | null, webSide: string | null, pictures: Array<{ id: string, url: string, width: number | null, height: number | null }>, skills: Array<{ id: string, name: string, icon: string | null }> } }>, pageInfo: { hasNextPage: boolean, hasPreviousPage: boolean, pageSize: number | null }, aggregate: { count: number } } };
+export type ListProjectsQuery = { projectsConnection: { edges: Array<{ node: { id: string, title: string, abstract: string, detail: string, gitHub: string | null, webSide: string | null, pictures: Array<{ url: string }>, skills: Array<{ id: string, name: string }> } }>, pageInfo: { hasNextPage: boolean } } };
 
-export const ProjectFieldsFragmentDoc = gql`
-    fragment ProjectFields on Project {
-  id
-  slug
-  title
-  abstract
-  gitHub
-  webSide
-  pictures {
-    id
-    url
-    width
-    height
-  }
-  skills {
-    id
-    name
-    icon
-  }
-}
-    `;
-export const SearchCertificationsDocument = gql`
-    query searchCertifications($search: String!, $first: Int!, $skip: Int!, $stage: Stage!) {
+
+export const ListCertificationsDocument = gql`
+    query listCertifications($first: Int!, $skip: Int!, $stage: Stage!) {
   certificationsConnection(
     orderBy: priority_DESC
     first: $first
     skip: $skip
     stage: $stage
-    where: {name_contains: $search}
   ) {
     edges {
       node {
@@ -73,25 +48,16 @@ export const SearchCertificationsDocument = gql`
           url
         }
       }
-      cursor
     }
     pageInfo {
       hasNextPage
-      hasPreviousPage
-      startCursor
-      endCursor
-      pageSize
-    }
-    aggregate {
-      count
     }
   }
 }
     `;
-export const SearchProjectsDocument = gql`
-    query searchProjects($search: String!, $first: Int!, $skip: Int!, $stage: Stage!) {
+export const ListProjectsDocument = gql`
+    query listProjects($first: Int!, $skip: Int!, $stage: Stage!) {
   projectsConnection(
-    where: {OR: [{title_contains: $search}, {abstract_contains: $search}, {detail_contains: $search}]}
     orderBy: publishedAt_DESC
     first: $first
     skip: $skip
@@ -99,20 +65,27 @@ export const SearchProjectsDocument = gql`
   ) {
     edges {
       node {
-        ...ProjectFields
+        id
+        title
+        abstract
+        detail
+        gitHub
+        webSide
+        pictures(first: 1) {
+          url
+        }
+        skills {
+          id
+          name
+        }
       }
     }
     pageInfo {
       hasNextPage
-      hasPreviousPage
-      pageSize
-    }
-    aggregate {
-      count
     }
   }
 }
-    ${ProjectFieldsFragmentDoc}`;
+    `;
 
 export type SdkFunctionWrapper = <T>(action: (requestHeaders?:Record<string, string>) => Promise<T>, operationName: string, operationType?: string, variables?: any) => Promise<T>;
 
@@ -121,11 +94,11 @@ const defaultWrapper: SdkFunctionWrapper = (action, _operationName, _operationTy
 
 export function getSdk(client: GraphQLClient, withWrapper: SdkFunctionWrapper = defaultWrapper) {
   return {
-    searchCertifications(variables: SearchCertificationsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<SearchCertificationsQuery> {
-      return withWrapper((wrappedRequestHeaders) => client.request<SearchCertificationsQuery>({ document: SearchCertificationsDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'searchCertifications', 'query', variables);
+    listCertifications(variables: ListCertificationsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<ListCertificationsQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<ListCertificationsQuery>({ document: ListCertificationsDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'listCertifications', 'query', variables);
     },
-    searchProjects(variables: SearchProjectsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<SearchProjectsQuery> {
-      return withWrapper((wrappedRequestHeaders) => client.request<SearchProjectsQuery>({ document: SearchProjectsDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'searchProjects', 'query', variables);
+    listProjects(variables: ListProjectsQueryVariables, requestHeaders?: GraphQLClientRequestHeaders, signal?: RequestInit['signal']): Promise<ListProjectsQuery> {
+      return withWrapper((wrappedRequestHeaders) => client.request<ListProjectsQuery>({ document: ListProjectsDocument, variables, requestHeaders: { ...requestHeaders, ...wrappedRequestHeaders }, signal }), 'listProjects', 'query', variables);
     }
   };
 }

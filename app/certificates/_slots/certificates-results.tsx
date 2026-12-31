@@ -2,11 +2,11 @@ import { Route } from 'next';
 import { CardSimple } from '../../_components/card-simple';
 import { PaginationComponent } from '../../_components/pagination-component';
 import { PaginationInfo } from '../../_types';
-import { CertificationSearchResult } from '../_services/search-certificates';
+import type { CertificationItem } from '../_services/get-certificates';
 import { Chip } from '@/app/_components/ui';
 
 interface Props {
-  certifications: CertificationSearchResult[];
+  certifications: CertificationItem[];
   pagination: PaginationInfo;
   q?: string;
 }

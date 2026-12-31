@@ -1,11 +1,5 @@
-query searchCertifications($search: String!, $first: Int!, $skip: Int!, $stage: Stage!) {
-  certificationsConnection(
-    orderBy: priority_DESC
-    first: $first
-    skip: $skip
-    stage: $stage
-    where: { name_contains: $search }
-  ) {
+query listCertifications($first: Int!, $skip: Int!, $stage: Stage!) {
+  certificationsConnection(orderBy: priority_DESC, first: $first, skip: $skip, stage: $stage) {
     edges {
       node {
         id
@@ -14,18 +8,9 @@ query searchCertifications($search: String!, $first: Int!, $skip: Int!, $stage: 
           url
         }
       }
-      cursor
     }
-
     pageInfo {
       hasNextPage
-      hasPreviousPage
-      startCursor
-      endCursor
-      pageSize
-    }
-    aggregate {
-      count
     }
   }
 }
