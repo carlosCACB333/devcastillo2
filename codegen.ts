@@ -12,7 +12,8 @@ const config: CodegenConfig = {
   documents: ['graphql/**/*.graphql'],
   generates: {
     './graphql/generated/graphql.ts': {
-      plugins: ['typescript', 'typescript-operations', 'typescript-graphql-request'],
+      plugins: ['typescript-operations', 'typescript-graphql-request'],
+      config: { enumType: 'native' },
     },
   },
 };
