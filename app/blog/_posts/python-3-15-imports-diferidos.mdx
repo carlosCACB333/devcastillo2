@@ -1,0 +1,115 @@
+---
+title: 'Python 3.15: imports diferidos para arrancar más rápido'
+publishedAt: '2026-12-31'
+summary: 'Cómo funciona lazy import en Python 3.15, cuánto acelera el arranque en una prueba real, qué problemas puede esconder y qué más trae la versión.'
+tags: ['Python', 'Rendimiento', 'Backend']
+---
+
+Ejecutas un script de línea de comandos solo para ver la ayuda y tarda un segundo. El motivo suele ser que, antes de hacer nada, Python carga todos los módulos que importaste, los use o no.
+
+La solución habitual era esconder los `import` dentro de las funciones. Python 3.15, publicado en octubre de 2026, trae una forma limpia de hacerlo: `lazy import`.
+
+## 1. 💤 Cómo funciona
+
+```python
+lazy import json
+lazy from pathlib import Path
+
+print('Arrancando')            # Todavía no se ha cargado ninguno
+datos = json.loads('{"a": 1}') # json se carga aquí
+```
+
+Los imports siguen arriba, donde todos los buscan. El módulo se carga la primera vez que lo usas.
+
+## 2. ⏱️ Cuánto se nota
+
+Hice una prueba con un script que importa diez módulos de la biblioteca estándar, entre ellos `asyncio`, `sqlite3` y `unittest`, y solo imprime una palabra. Es la mediana de 30 ejecuciones en mi portátil, con Python 3.15.3:
+
+- **Imports normales:** 84,0 ms.
+- **Con `lazy import`:** 11,6 ms.
+- **Python sin importar nada:** 11,6 ms.
+
+Es el caso más favorable posible, porque el script no usa ninguno de los módulos. Si los usaras todos, pagarías el mismo coste, solo que más tarde.
+
+La ganancia real depende de cuánto importas y no usas en cada ejecución. Por eso encaja tan bien en herramientas de línea de comandos, con muchos subcomandos, y en funciones serverless.
+
+## 3. 🧪 Pruébalo sin cambiar el código
+
+Puedes hacer diferidos todos los imports posibles desde la terminal:
+
+```bash
+python3.15 -X lazy_imports=all mi_script.py
+```
+
+También con la variable `PYTHON_LAZY_IMPORTS=all`. En mi prueba dio el mismo resultado que escribir `lazy` a mano. Es la forma más rápida de saber si te compensa antes de tocar nada.
+
+## 4. 🚨 Los errores llegan más tarde
+
+Es el precio que se paga. Si falta un módulo, el programa ya no falla al arrancar:
+
+```python
+lazy import modulo_que_no_existe
+
+print('arranca')
+modulo_que_no_existe.x
+```
+
+Imprime `arranca` y falla en la última línea. El mensaje muestra los dos sitios, el uso y el `import` original, así que es fácil de localizar. Pero un servicio podría pasar horas en marcha antes de descubrir que falta una dependencia.
+
+Ten el mismo cuidado con los módulos que hacen algo al importarse, como registrar plugins o modelos. Si nadie los usa por su nombre, no se cargarán.
+
+## 5. 📏 Dónde no se puede usar
+
+Solo funciona en el nivel principal del módulo. Esto es un error de sintaxis:
+
+```python
+def exportar():
+    lazy import csv  # SyntaxError
+```
+
+Tampoco vale dentro de una clase o un `try`, ni con `from modulo import *`.
+
+En un servidor web que arranca una vez y atiende miles de peticiones, yo dejaría los imports normales. Prefiero que falle al desplegar y que la primera petición no pague la carga.
+
+## 6. 🎁 Otras novedades útiles
+
+**`frozendict`**, un diccionario que no se puede modificar y que sirve como clave o dentro de un conjunto:
+
+```python
+config = frozendict(host='localhost', puerto=5432)
+config['puerto'] = 3306  # TypeError
+```
+
+**Desempaquetar en comprensiones**, para aplanar listas sin dobles bucles:
+
+```python
+grupos = [[1, 2], [3], [4, 5]]
+[*grupo for grupo in grupos]  # [1, 2, 3, 4, 5]
+```
+
+**`sentinel`**, para distinguir "no me pasaron nada" de `None`:
+
+```python
+SIN_VALOR = sentinel('SIN_VALOR')
+
+def actualizar(nombre=SIN_VALOR):
+    if nombre is SIN_VALOR:
+        return 'sin cambios'
+```
+
+**Un perfilador nuevo**, que puede analizar un proceso en marcha sin reiniciarlo:
+
+```bash
+python3.15 -m profiling.sampling attach 1234
+```
+
+**El compilador JIT** mejora, aunque sigue siendo experimental. En las pruebas oficiales gana un 7-8 % de media en Linux x86-64, con casos que empeoran.
+
+## ✍️ Conclusión
+
+`lazy import` arregla un problema real sin ensuciar el código. Antes de llenar el proyecto de `lazy`, haz la prueba con `-X lazy_imports=all` y mide el arranque. Si no baja de forma clara, déjalo como está.
+
+### Fuentes
+
+- [Novedades de Python 3.15](https://docs.python.org/3.15/whatsnew/3.15.html)
+- [PEP 810: imports diferidos explícitos](https://peps.python.org/pep-0810/)

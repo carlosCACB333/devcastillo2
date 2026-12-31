@@ -1,0 +1,154 @@
+---
+title: 'PHP 8.6: aplicación parcial y otras novedades útiles'
+publishedAt: '2026-12-31'
+summary: 'Aplicación parcial, Duration, clamp, SortDirection y readonly con valor por defecto: qué trae PHP 8.6 y qué revisar antes de actualizar.'
+tags: ['PHP', 'Backend']
+---
+
+PHP 8.6 salió el 19 de noviembre de 2026. No obliga a cambiar la forma de programar, pero trae varias cosas pequeñas que quitan código repetitivo y una que venía pidiéndose desde hace años: la aplicación parcial de funciones.
+
+Los ejemplos siguen la documentación oficial. Pruébalos en tu entorno antes de llevarlos a producción.
+
+## 1. 🧩 Aplicación parcial
+
+Permite fijar algunos argumentos de una función y dejar huecos con `?`. El resultado es una función que espera los que faltan.
+
+Antes:
+
+```php
+$precios = array_map(
+    fn (float $precio): string => number_format($precio, 2, ',', '.'),
+    [1250.5, 99.9],
+);
+```
+
+Con PHP 8.6:
+
+```php
+$precios = array_map(
+    number_format(?, 2, ',', '.'),
+    [1250.5, 99.9],
+);
+```
+
+Donde más se nota es junto al operador `|>`, que llegó en PHP 8.5, porque cada paso necesita una función de un solo argumento:
+
+```php
+$slug = 'Hola Mundo PHP'
+    |> strtolower(...)
+    |> str_replace(' ', '-', ?);
+```
+
+Se lee de arriba abajo, sin funciones flecha de relleno. También existe `...` para dejar abiertos todos los argumentos restantes.
+
+## 2. ⏱️ `Duration`: se acabó adivinar la unidad
+
+¿`$timeout = 30` son segundos o milisegundos? La nueva clase `Time\Duration` lo deja claro:
+
+```php
+use Time\Duration;
+
+function conectar(string $host, Duration $espera): void
+{
+    // ...
+}
+
+conectar('api.example.com', Duration::fromSeconds(30));
+```
+
+Las duraciones se pueden sumar, multiplicar y comparar entre sí. Vienen muy bien para tiempos de espera y reintentos.
+
+## 3. 📐 `clamp()`
+
+Mantiene un valor dentro de un rango. Antes combinábamos `min` y `max`, y siempre había que pararse a pensar el orden:
+
+```php
+$porPagina = max(1, min($solicitado, 100));
+```
+
+Ahora:
+
+```php
+$porPagina = clamp($solicitado, 1, 100);
+```
+
+Funciona con cualquier valor comparable, incluidas las duraciones.
+
+## 4. 🔃 `SortDirection`
+
+Un enum incluido en PHP para el orden ascendente o descendente:
+
+```php
+function listar(SortDirection $orden = SortDirection::Ascending): array
+{
+    // ...
+}
+
+listar(SortDirection::Descending);
+```
+
+Parece poca cosa, pero cada librería tenía su propia versión: textos, booleanos o constantes. Un tipo común facilita que se entiendan entre ellas.
+
+## 5. 🔒 `readonly` con valor por defecto
+
+Las propiedades `readonly` ya pueden tener un valor inicial, sin un constructor que solo sirva para asignarlo:
+
+```php
+final readonly class ReglaDeSlug
+{
+    public string $patron = '/^[a-z0-9-]+$/';
+}
+```
+
+Ese valor es el definitivo: el constructor no puede cambiarlo después.
+
+## 6. 🌊 Errores de archivos y red como excepciones
+
+Leer un archivo que no existe genera un aviso y devuelve `false`, y mucha gente lo silenciaba con `@`. Ahora se puede pedir una excepción:
+
+```php
+$contexto = stream_context_create([
+    'stream' => ['error_mode' => StreamErrorMode::Exception],
+]);
+
+try {
+    $config = file_get_contents('/etc/app/config.json', context: $contexto);
+} catch (StreamException $e) {
+    // Registrar el error y decidir qué hacer
+}
+```
+
+Hay que activarlo de forma explícita, así que el código actual no cambia.
+
+También se añade `Io\Poll`, una base más eficiente para atender muchas conexiones a la vez. La notarás sobre todo a través de librerías como ReactPHP o AMPHP.
+
+## 7. 🚨 Qué revisar antes de actualizar
+
+**Sesiones más estrictas por defecto.** Se activan `session.use_strict_mode` y `session.cookie_httponly`, y `session.cookie_samesite` pasa a `Lax`. Es una buena noticia para la seguridad, pero prueba los inicios de sesión y los pagos que vuelven desde otro dominio.
+
+**Funciones obsoletas**, que seguirán funcionando con un aviso:
+
+- `is_integer()`, `is_long()`, `is_double()` y `doubleval()`: usa `is_int()`, `is_float()` y `floatval()`;
+- `mb_ereg()` y `mb_split()`: usa las funciones `preg_` con el modificador `u`;
+- `spl_object_hash()`: usa `spl_object_id()`;
+- `return` dentro de `finally`, porque ocultaba excepciones.
+
+**Más errores visibles.** Muchas funciones lanzan `ValueError` con valores fuera de rango que antes ignoraban.
+
+Para encontrar los casos más sencillos en tu código:
+
+```bash
+grep -rnE '\b(is_integer|is_long|is_double|doubleval|spl_object_hash|mb_ereg|mb_split)\(' src/
+```
+
+Comprueba también que tu framework y tus extensiones declaran compatibilidad con PHP 8.6 antes de subir la versión en producción.
+
+## ✍️ Conclusión
+
+La aplicación parcial es lo más llamativo, pero creo que `Duration` y `clamp()` son las que acabarán en más código del día a día, porque evitan errores tontos.
+
+Mi recomendación: añade PHP 8.6 a tu CI, corrige los avisos con calma y deja la actualización de producción para cuando esté todo en verde.
+
+### Fuentes
+
+- [Anuncio de PHP 8.6](https://www.php.net/releases/8.6/en.php)

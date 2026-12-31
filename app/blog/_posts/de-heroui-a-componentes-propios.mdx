@@ -1,0 +1,99 @@
+---
+title: 'De HeroUI a componentes propios: 77 % menos CSS'
+publishedAt: '2026-12-31'
+summary: 'Por qué quité la librería de componentes de este portafolio, cómo organicé los míos para poder cambiar de idea y cuánto se ahorró, con medidas.'
+tags: ['React', 'CSS', 'Rendimiento', 'Next.js']
+---
+
+Este portafolio usaba HeroUI. Es una buena librería, pero al revisar qué aprovechaba de ella la lista era corta: botones, tarjetas, etiquetas, enlaces y algún indicador de carga. Nada de tablas complejas, calendarios ni menús avanzados.
+
+Así que la quité y escribí esos componentes. Esto es lo que pasó.
+
+## 1. 📊 El resultado
+
+Medido en la página de inicio, comprimido con Brotli:
+
+- **CSS:** de 36,5 KB a 8,5 KB, un 77 % menos.
+- **JavaScript:** de 194 KB a 162 KB, un 16 % menos.
+
+El ahorro grande está en el CSS. El JavaScript baja menos porque la mayor parte corresponde a React, Next.js y el código de la propia web.
+
+La puntuación de Lighthouse en móvil también subió, de 92 a 95 en la página de inicio, pero ahí no todo el mérito es de este cambio: en la misma tanda hice otras mejoras.
+
+## 2. 🧱 Un componente sin misterio
+
+Un botón propio no necesita mucho. Esta es una versión simplificada del mío:
+
+```tsx
+import type { ComponentProps } from 'react';
+import { cn } from './cn';
+
+const VARIANTS = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  ghost: 'btn-ghost',
+} as const;
+
+type Props = ComponentProps<'button'> & {
+  variant?: keyof typeof VARIANTS;
+};
+
+export function Button({ variant = 'primary', className, type = 'button', ...props }: Props) {
+  return <button {...props} type={type} className={cn('btn', VARIANTS[variant], className)} />;
+}
+```
+
+Tres detalles que ahorran problemas:
+
+- acepta todas las propiedades de un `button` normal, así que `disabled`, `onClick` o `aria-label` funcionan sin escribir nada;
+- `type='button'` por defecto evita enviar un formulario sin querer;
+- las variantes son un objeto, y TypeScript avisa si escribes una que no existe.
+
+## 3. 🚪 Una sola puerta de entrada
+
+No quería cambiar una dependencia por otra forma de quedar atado. Todos los componentes base viven en una carpeta con un único `index.ts`, y el resto de la web importa siempre desde ahí:
+
+```tsx
+import { Button, Card, Chip } from '@/app/_components/ui';
+```
+
+Una regla de ESLint impide importar los archivos sueltos:
+
+```js
+'no-restricted-imports': ['error', {
+  patterns: [{
+    group: ['**/_components/ui/*', './ui/*', '../ui/*'],
+    message: "Importa los componentes base desde '@/app/_components/ui'.",
+  }],
+}]
+```
+
+Si mañana necesito una librería, cambio el contenido de esa carpeta y mantengo los nombres. Las páginas no se enteran.
+
+## 4. 📸 Cómo comprobar que nada se rompió
+
+El riesgo de un cambio así son los detalles: un margen, un color en modo oscuro, un borde.
+
+Comparé 40 capturas de antes y después. La diferencia máxima fue del 0,17 % de los píxeles. También pasé las comprobaciones de tipos, el linter, la compilación y una revisión automática de accesibilidad con axe, sin errores en las páginas probadas.
+
+Comparar imágenes es menos elegante que un test unitario, pero para este trabajo encuentra lo que de verdad importa.
+
+## 5. ⚖️ Cuándo no lo haría
+
+Una librería te da mucho más que estilos. Un selector, un diálogo o un calendario accesibles necesitan control del foco, teclado y lectores de pantalla, y hacerlos bien lleva mucho tiempo.
+
+Me quedaría con la librería si:
+
+- usas componentes interactivos complejos;
+- varias personas necesitan un sistema común ya documentado;
+- la web es una aplicación interna donde unos kilobytes no cambian nada.
+
+La quitaría si usas pocos componentes sencillos y la web es pública, con visitas que llegan por primera vez y sin nada en caché.
+
+Existe también un punto intermedio: opciones como shadcn/ui, que copian el código de los componentes en tu proyecto.
+
+## ✍️ Conclusión
+
+Antes de quitar una librería, haz la lista de lo que usas de verdad y mide cuánto pesa. En mi caso eran unos pocos componentes sencillos y la decisión fue fácil.
+
+Y si los escribes tú, déjalos detrás de una sola entrada. Lo más valioso no fue el ahorro, sino poder cambiar de opinión sin tocar toda la web.

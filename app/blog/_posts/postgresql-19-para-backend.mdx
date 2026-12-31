@@ -1,0 +1,132 @@
+---
+title: 'PostgreSQL 19: qué cambia si desarrollas backend'
+publishedAt: '2026-12-31'
+summary: 'Buscar o crear en una sola consulta, leer lo que acabas de escribir en una réplica, compactar tablas sin bloquearlas y qué revisar antes de actualizar.'
+tags: ['PostgreSQL', 'Bases de datos', 'Backend']
+---
+
+PostgreSQL 19 salió el 19 de noviembre de 2026. La lista de cambios es larga y gran parte interesa sobre todo a quien administra servidores. Aquí me quedo con lo que afecta a quien escribe la aplicación.
+
+Los ejemplos se basan en la documentación oficial. Pruébalos en una copia de tu base de datos antes de usarlos en serio.
+
+## 1. 🎯 Buscar o crear, en una sola consulta
+
+Es un caso de todos los días: si la etiqueta existe, dame su `id`; si no, créala.
+
+Con `DO NOTHING` había una trampa: cuando la fila ya existía, no devolvía nada y tenías que hacer otra consulta. Muchos lo resolvían con un `UPDATE` que no cambiaba nada, pero que escribía igualmente en la tabla.
+
+Ahora existe `DO SELECT`:
+
+```sql
+INSERT INTO etiquetas (nombre)
+VALUES ('postgresql')
+ON CONFLICT (nombre) DO SELECT
+RETURNING id, nombre;
+```
+
+Devuelve la fila, sea nueva o existente. Dos detalles:
+
+- necesitas una restricción única sobre `nombre`;
+- `RETURNING` es obligatorio.
+
+Si además vas a modificar esa fila en la misma transacción, `DO SELECT FOR UPDATE` la deja bloqueada.
+
+## 2. 🔁 Leer en una réplica lo que acabas de escribir
+
+El problema clásico de las réplicas: el usuario guarda su perfil, la página se recarga leyendo de la réplica y ve los datos antiguos.
+
+PostgreSQL 19 permite esperar a que la réplica llegue a un punto concreto. Después de escribir en el servidor principal, pide la posición:
+
+```sql
+SELECT pg_current_wal_insert_lsn();
+-- Por ejemplo: 0/306EE20
+```
+
+Y en la réplica, antes de leer:
+
+```sql
+WAIT FOR LSN '0/306EE20' WITH (TIMEOUT '500ms', NO_THROW);
+```
+
+Devuelve `success` si ya está al día o `timeout` si no llegó a tiempo. En ese caso, tu código puede leer del servidor principal.
+
+Tiene una condición importante: se ejecuta como instrucción independiente, antes de que la transacción haya leído datos. No puede ir dentro de una función.
+
+## 3. 🧹 Compactar tablas sin parar la aplicación
+
+Las tablas con muchos `UPDATE` y `DELETE` acumulan espacio muerto. `VACUUM FULL` lo recupera, pero bloquea la tabla hasta terminar.
+
+El comando nuevo es `REPACK`:
+
+```sql
+REPACK (CONCURRENTLY) pedidos;
+```
+
+Trabaja sobre una copia mientras la aplicación sigue leyendo y escribiendo, y solo necesita un bloqueo total al final, normalmente breve, para hacer el cambio.
+
+No es magia:
+
+- la tabla necesita una clave primaria o un índice de identidad de réplica;
+- no funciona con tablas particionadas ni `UNLOGGED`;
+- necesita espacio en disco para la copia;
+- una transacción que empezó antes puede ver la tabla vacía al terminar el proceso.
+
+Ese último punto merece leerse dos veces si tienes informes largos en marcha.
+
+## 4. 🪟 Ventanas que saltan los nulos
+
+Rellenar huecos con el último valor conocido obligaba a hacer consultas enrevesadas. Ahora:
+
+```sql
+SELECT
+  dia,
+  last_value(precio) IGNORE NULLS OVER (ORDER BY dia) AS ultimo_precio
+FROM cotizaciones;
+```
+
+Funciona también con `lag()`, `lead()`, `first_value()` y `nth_value()`.
+
+## 5. 📤 Exportar a JSON
+
+`COPY` ya sabe escribir JSON, con un objeto por línea:
+
+```sql
+COPY (SELECT id, nombre FROM clientes) TO STDOUT (FORMAT json);
+```
+
+Si prefieres un único array, añade `FORCE_ARRAY`.
+
+## 6. 🚀 Mejoras sin tocar el código
+
+- La comprobación de claves foráneas es más rápida. En las pruebas del proyecto, las inserciones masivas llegaron a ser casi el doble de rápidas.
+- `NOT IN` se ejecuta de forma más eficiente cuando no hay nulos.
+- Autovacuum puede procesar índices en paralelo y elige mejor por qué tabla empezar.
+- `pg_plan_advice` ayuda a estabilizar el plan de una consulta que de repente se vuelve lenta.
+
+## 7. 🚨 Antes de actualizar
+
+- **JIT viene desactivado.** Si haces consultas analíticas pesadas, compara con él activado.
+- **Las contraseñas `md5` muestran un aviso** y desaparecerán en una versión futura. Pasa a SCRAM.
+- **Ya no hay autenticación RADIUS.**
+- La configuración `io_workers` se sustituye por `io_min_workers` e `io_max_workers`.
+
+Para saber qué usuarios siguen con `md5`:
+
+```sql
+SELECT rolname FROM pg_authid WHERE rolpassword LIKE 'md5%';
+```
+
+Necesitas permisos de superusuario, así que en un servicio gestionado quizá tengas que mirarlo de otra forma. Comprueba también cuándo ofrece tu proveedor la versión 19.
+
+## ✍️ Conclusión
+
+Si tuviera que elegir una sola novedad para el día a día, sería `ON CONFLICT DO SELECT`: elimina un patrón que casi todos hemos escrito mal alguna vez.
+
+Y si trabajas con réplicas, `WAIT FOR LSN` da una respuesta sencilla a un problema que solía acabar en esperas a ojo.
+
+### Fuentes
+
+- [Anuncio de PostgreSQL 19](https://www.postgresql.org/about/news/3449/)
+- [Referencia de `INSERT`](https://www.postgresql.org/docs/19/sql-insert.html)
+- [Referencia de `WAIT`](https://www.postgresql.org/docs/19/sql-wait.html)
+- [Referencia de `REPACK`](https://www.postgresql.org/docs/19/sql-repack.html)

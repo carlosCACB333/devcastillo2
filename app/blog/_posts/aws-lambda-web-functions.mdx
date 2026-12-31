@@ -1,0 +1,117 @@
+---
+title: 'AWS Lambda ya ejecuta servidores HTTP: adiós a los adaptadores'
+publishedAt: '2026-12-31'
+summary: 'Qué son las Lambda Web Functions, cómo desplegar una app de Express, cómo se cobran y en qué casos sigue siendo mejor una función clásica.'
+tags: ['AWS', 'Serverless', 'Node.js', 'Backend']
+---
+
+Llevar una API de Express a Lambda siempre tuvo un paso incómodo: tu servidor habla HTTP, pero Lambda entrega eventos. Hacía falta un adaptador en medio.
+
+En octubre de 2026 AWS presentó las **Lambda Web Functions**: un tipo de función que ejecuta directamente un servidor HTTP. Tu aplicación escucha en un puerto y Lambda le envía las peticiones.
+
+Un aviso antes de seguir: este artículo se basa en la documentación oficial. Todavía no las he usado en un proyecto real.
+
+## 1. 🧩 Qué cambia en el código
+
+Con una función clásica escribes un `handler` que recibe un evento. Con una Web Function escribes un servidor normal:
+
+```js
+import express from 'express';
+
+const app = express();
+
+app.get('/pedidos/:id', (req, res) => {
+  res.json({ id: req.params.id, estado: 'enviado' });
+});
+
+const [host, port] = (process.env.AWS_LAMBDA_HTTP_ENDPOINT ?? 'localhost:3000').split(':');
+
+app.listen(Number(port), host);
+```
+
+La única diferencia con un servidor cualquiera es `AWS_LAMBDA_HTTP_ENDPOINT`: Lambda indica ahí la dirección en la que debes escuchar. En tu equipo no existe, y se usa `localhost:3000`.
+
+El servidor tiene que empezar a escuchar en menos de 10 segundos.
+
+## 2. 🚀 Cómo se despliega
+
+Con una versión reciente de AWS CLI:
+
+```bash
+aws lambda-web deploy --name mi-api --code ./mi-api
+```
+
+El primer despliegue crea la función, un bucket de S3 para el código, un rol y un endpoint HTTPS. Los siguientes crean una **revisión** nueva, que no se puede modificar, y el endpoint pasa a usarla.
+
+También se puede repartir el tráfico entre revisiones para publicar poco a poco.
+
+Ojo con la seguridad: por defecto el endpoint de este comando acepta peticiones **sin autenticación**. Si solo lo van a llamar otros servicios de AWS, añade `--auth-type IamAuth`.
+
+## 3. 🔀 Varias peticiones a la vez
+
+Es el cambio más importante. Una función clásica atiende una petición por entorno; una Web Function atiende varias a la vez en el mismo proceso, hasta un máximo de 128. Lambda ajusta el límite real según el uso de recursos.
+
+Eso tiene dos consecuencias.
+
+**El estado global se comparte.** Este código, que en una función clásica pasaba desapercibido, aquí mezcla usuarios:
+
+```js
+let usuarioActual;
+
+app.use((req, res, next) => {
+  usuarioActual = leerUsuario(req); // Otra petición puede pisarlo
+  next();
+});
+```
+
+Guarda los datos en la propia petición:
+
+```js
+app.use((req, res, next) => {
+  res.locals.usuario = leerUsuario(req);
+  next();
+});
+```
+
+**Bloquear el hilo afecta a todos.** Un cálculo pesado en Node.js detiene las demás peticiones de ese entorno. Para ese trabajo usa `worker_threads`, una cola o baja `maxConcurrencyPerEnvironment`.
+
+## 4. 💰 Cómo se cobra
+
+Se paga por tres cosas, además de la transferencia de datos:
+
+- el número de peticiones;
+- el tiempo de **CPU activa**, no el tiempo esperando a la base de datos;
+- la memoria, durante todo el tiempo que el entorno esté encendido, también entre peticiones.
+
+Para una API que pasa casi todo el tiempo esperando a otros servicios suena bien. En uno de los ejemplos de la página de precios, 10 millones de peticiones al mes de 200 ms, con 50 ms de CPU cada una, salen por 19,61 dólares, sin contar transferencia ni capa gratuita.
+
+Es un ejemplo con tráfico repartido de forma uniforme. Con picos fuertes habrá más entornos encendidos y la cuenta cambia, así que calcula con tus propios números.
+
+## 5. ⚠️ Límites que conviene conocer
+
+- Hay Node.js 24 y 26. Python 3.15 está en **vista previa** y AWS no lo recomienda para producción.
+- Cada entorno tiene 2 GB de memoria y usa procesadores Arm64. Las dependencias nativas deben estar compiladas para Arm64.
+- Escala a cero y no se puede reservar un mínimo de entornos, así que seguirá habiendo arranques en frío.
+- El endpoint habla HTTP/1.1 y elimina la cabecera `Upgrade`, por lo que no sirve para WebSockets.
+- Para usar tu propio dominio o un cortafuegos web necesitas poner delante otro servicio, como CloudFront.
+
+## 6. 🤔 Cuándo usar cada una
+
+**Web Functions** encaja con una API o una web renderizada en el servidor que ya funciona como servidor HTTP, o con respuestas en streaming.
+
+**Las funciones clásicas** siguen siendo la opción para procesar colas de SQS, archivos de S3 o tareas programadas.
+
+**Un contenedor en ECS** tiene más sentido con tráfico alto y constante, WebSockets o procesos que deben estar siempre encendidos.
+
+## ✍️ Conclusión
+
+La ventaja no es solo ahorrarse un adaptador. Es que la misma aplicación funciona igual en tu equipo, en un contenedor y en Lambda, y puedes cambiar de sitio sin reescribirla.
+
+A cambio, vuelves a pensar como en un servidor: peticiones simultáneas, memoria compartida y cuidado con bloquear el hilo.
+
+### Fuentes
+
+- [Lambda Web Functions, documentación de AWS](https://docs.aws.amazon.com/lambda/latest/dg/web-functions.html)
+- [Crear una Web Function](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-create.html)
+- [Uso con Node.js](https://docs.aws.amazon.com/lambda/latest/dg/web-functions-nodejs.html)
+- [Precios de AWS Lambda](https://aws.amazon.com/lambda/pricing/)

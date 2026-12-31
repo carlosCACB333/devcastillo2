@@ -1,0 +1,97 @@
+---
+title: 'React Compiler en Rust: qué cambia y qué pasó al probarlo en mi web'
+publishedAt: '2026-12-31'
+summary: 'React no se ha reescrito en Rust, pero su compilador sí. Qué significa, cómo activarlo en Next.js y las medidas de Babel contra Rust en este portafolio.'
+tags: ['React', 'Rust', 'Next.js', 'Rendimiento']
+---
+
+Quizá hayas leído que "React ahora usa Rust". Es verdad a medias, y la mitad que falta importa.
+
+**React sigue siendo JavaScript.** Lo que se ha portado a Rust es **React Compiler**, una herramienta que trabaja mientras compilas tu proyecto. Tus componentes no cambian y al navegador no llega nada de Rust.
+
+## 1. 🧠 Qué hace React Compiler
+
+Analiza tus componentes y añade la memorización que antes escribías a mano con `useMemo`, `useCallback` y `memo`:
+
+```tsx
+function ListaDePedidos({ pedidos, estado }: Props) {
+  const visibles = pedidos.filter((pedido) => pedido.estado === estado);
+
+  return <Tabla filas={visibles} />;
+}
+```
+
+Con el compilador activado, `visibles` solo se vuelve a calcular si cambian `pedidos` o `estado`. Tú no escribes nada.
+
+## 2. 🐢 Por qué pasarlo a Rust
+
+La versión original es un plugin de Babel, escrito en TypeScript. Las herramientas actuales, como Turbopack, ya son nativas. Cada archivo tiene que salir de Rust, pasar por Node.js y volver.
+
+Con el compilador en Rust todo ocurre en el mismo proceso.
+
+El cambio se integró en el repositorio de React en junio de 2026, y su descripción es bastante franca. Lo presenta como experimental y en desarrollo, y cuenta que la arquitectura la guiaron personas, pero que la mayor parte del código la escribió una IA. La forma de comprobarlo fue pasarle los mismos casos de prueba que a la versión original.
+
+## 3. ⚙️ Cómo activarlo en Next.js
+
+Está disponible desde Next.js 16.3 como opción experimental:
+
+```ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  reactCompiler: true,
+  experimental: {
+    turbopackRustReactCompiler: true,
+  },
+};
+
+export default nextConfig;
+```
+
+La segunda opción solo elige la versión; el compilador se activa con `reactCompiler`. Funciona únicamente con Turbopack, y ya no necesitas instalar `babel-plugin-react-compiler`.
+
+## 4. 📊 Mis medidas
+
+Lo probé en este portafolio, con Next.js 16.5.3 y un procesador i7-9750H. Hice siete compilaciones limpias con cada versión, alternándolas para que la carga del equipo afectara a las dos por igual. Es el tiempo de la fase de compilación que muestra Next.js:
+
+- **Babel:** mediana de 3,5 segundos, entre 3,1 y 6,0.
+- **Rust:** mediana de 2,6 segundos, entre 2,6 y 3,3.
+
+Cerca de un 25 % menos, y con tiempos más estables.
+
+Son 0,9 segundos en una web pequeña. No esperes el mismo porcentaje en tu proyecto: depende de cuántos componentes tengas y de qué más haga tu compilación. La fase de tipos, por ejemplo, no cambia.
+
+## 5. 🔬 ¿Genera el mismo código?
+
+Para mí era la pregunta importante. Un compilador más rápido no sirve si cambia el comportamiento.
+
+Comparé los archivos JavaScript finales de las dos compilaciones: 14 archivos y 652 921 bytes en ambos casos, con **contenido idéntico byte a byte**.
+
+Eso demuestra que en este proyecto da igual cuál uses. No demuestra que ocurra en todos, pero la comprobación es fácil de repetir:
+
+```bash
+# Tras compilar con cada opción, copia .next/static/chunks a otra carpeta
+diff -r salida-babel salida-rust && echo 'Son iguales'
+```
+
+## 6. 🤔 ¿Lo activo?
+
+**Para probar en local o en una rama, sí.** Son dos líneas y se quitan igual de rápido.
+
+**En producción, yo espero.** La propia opción se llama experimental, y ganar un segundo por compilación no compensa el riesgo en una web como esta. De momento sigo con la versión de Babel.
+
+Cambiaría de idea en un proyecto grande, con compilaciones de varios minutos, después de comparar la salida y pasar los tests.
+
+La documentación de Next.js dice que el objetivo es convertirla en la opción por defecto, así que seguramente acabará llegando sin que hagas nada.
+
+## ✍️ Conclusión
+
+React no se ha reescrito en Rust. Se ha acelerado una parte del proceso de compilación, y quien visita tu web no notará nada, porque recibe el mismo código.
+
+Es la misma tendencia que con [TypeScript 7 y su compilador en Go](/blog/typescript-7-compilador-go): seguimos escribiendo JavaScript y TypeScript, pero las herramientas que lo procesan ya no están hechas con ellos.
+
+### Fuentes
+
+- [Pull request del port a Rust, repositorio de React](https://github.com/facebook/react/pull/36173)
+- [`turbopackRustReactCompiler`, documentación de Next.js](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler)
+- [Documentación de React Compiler](https://react.dev/learn/react-compiler)

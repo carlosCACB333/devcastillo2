@@ -1,0 +1,172 @@
+---
+title: 'React 19.3: View Transitions ya es estable'
+publishedAt: '2026-12-31'
+summary: 'Animaciones entre vistas sin librerías con ViewTransition, cuándo se activan, cómo combinarlas con Suspense y qué más trae React 19.3.'
+tags: ['React', 'Next.js', 'Frontend']
+---
+
+Animar un elemento que **desaparece** siempre fue incómodo en React: cuando quieres animarlo, ya no está en la página. Por eso casi todos acabábamos instalando una librería.
+
+React 19.3, publicado en septiembre de 2026, incluye `<ViewTransition>` como función estable. Usa la API de transiciones del navegador y se encarga de las entradas, las salidas y los cambios de sitio.
+
+## 1. 🎬 El caso básico
+
+Envuelves lo que quieres animar y haces el cambio dentro de una transición:
+
+```tsx
+'use client';
+
+import { startTransition, useState, ViewTransition } from 'react';
+
+export function Aviso() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <button type='button' onClick={() => startTransition(() => setVisible((actual) => !actual))}>
+        {visible ? 'Ocultar' : 'Mostrar'}
+      </button>
+
+      {visible && (
+        <ViewTransition>
+          <p>Tu pedido está en camino.</p>
+        </ViewTransition>
+      )}
+    </>
+  );
+}
+```
+
+El párrafo aparece y desaparece con un fundido, sin escribir CSS.
+
+## 2. ⚠️ El error más común
+
+Si no se anima nada, casi siempre es por esto: `<ViewTransition>` **ignora los cambios de estado normales**. Solo reacciona a:
+
+- cambios dentro de `startTransition`;
+- contenido que aparece con `<Suspense>`;
+- valores de `useDeferredValue`.
+
+Tiene sentido. Lo urgente, como escribir en un campo, debe verse al momento y sin animación.
+
+## 3. 🖼️ El mismo elemento en dos sitios
+
+Es mi parte favorita. Con el mismo `name` en dos vistas, React entiende que es el mismo objeto y lo mueve de una a otra:
+
+```tsx
+// En la lista
+<ViewTransition name={`proyecto-${id}`}>
+  <img src={miniatura} alt={titulo} />
+</ViewTransition>
+
+// En la página del proyecto
+<ViewTransition name={`proyecto-${id}`}>
+  <img src={portada} alt={titulo} />
+</ViewTransition>
+```
+
+La miniatura crece hasta convertirse en la portada. El `name` debe ser único entre los elementos que estén en pantalla a la vez.
+
+En Next.js, la navegación con `<Link>` ya es una transición, así que funciona sin configurar nada.
+
+## 4. ↔️ Animaciones según la dirección
+
+El mismo cambio puede necesitar animaciones distintas: avanzar mueve hacia un lado y retroceder hacia el otro. Para eso está `addTransitionType`:
+
+```tsx
+function avanzar() {
+  startTransition(() => {
+    addTransitionType('avanzar');
+    setPaso((paso) => paso + 1);
+  });
+}
+```
+
+Luego eliges la clase según el tipo:
+
+```tsx
+<ViewTransition
+  key={paso}
+  enter={{ avanzar: 'entra-derecha', retroceder: 'entra-izquierda', default: 'auto' }}
+  exit={{ avanzar: 'sale-izquierda', retroceder: 'sale-derecha', default: 'auto' }}
+>
+  <Paso numero={paso} />
+</ViewTransition>
+```
+
+Y defines la animación en CSS:
+
+```css
+@keyframes desde-derecha {
+  from {
+    translate: 100% 0;
+  }
+}
+
+::view-transition-new(.entra-derecha) {
+  animation: desde-derecha 250ms ease-out;
+}
+```
+
+## 5. ⏳ Con Suspense, menos es más
+
+Puedes suavizar el paso del esqueleto de carga al contenido. La configuración que recomienda el equipo de React es esta:
+
+```tsx
+<ViewTransition update='auto' default='none'>
+  <Suspense fallback={<Esqueleto />}>
+    <Comentarios />
+  </Suspense>
+</ViewTransition>
+```
+
+El esqueleto sale al instante, el contenido entra con un fundido y, si los datos ya estaban listos, no hay animación. Animarlo todo hace que una web rápida parezca lenta.
+
+## 6. ♿ Respeta a quien no quiere movimiento
+
+Hay personas a las que el movimiento les provoca mareo y lo desactivan en su sistema. Añade esto a tu CSS:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+```
+
+## 7. 📦 Qué más trae React 19.3
+
+**Refs en fragmentos.** Puedes poner un `ref` en un `<Fragment>` y observar, enfocar o escuchar eventos de sus hijos sin añadir un `<div>` extra.
+
+**`browser()`.** Para componentes que solo tienen sentido en el navegador:
+
+```tsx
+import { use } from 'react';
+import { browser } from 'react-dom';
+
+function ZonaHoraria() {
+  use(browser());
+
+  return <p>{Intl.DateTimeFormat().resolvedOptions().timeZone}</p>;
+}
+```
+
+En el servidor se muestra el `fallback` del `<Suspense>` más cercano. Sustituye al clásico `useEffect` con un estado `mounted`.
+
+**Trusted Types.** React ya respeta esta protección del navegador contra la inyección de código.
+
+**Contexto en Server Components.** Un `<Context>` se puede renderizar directamente desde el servidor.
+
+## ✍️ Conclusión
+
+`<ViewTransition>` funciona por ahora solo en la web, no en React Native. En navegadores sin soporte la aplicación funciona igual, solo que sin animación, así que se puede adoptar poco a poco.
+
+Empezaría por un único sitio donde la animación explique algo, como una miniatura que se abre. Si solo decora, probablemente sobra.
+
+### Fuentes
+
+- [Anuncio de React 19.3](https://react.dev/blog/2026/09/09/react-19-3)
+- [Referencia de `ViewTransition`](https://react.dev/reference/react/ViewTransition)
+- [Guía de transiciones de Next.js](https://nextjs.org/docs/app/guides/view-transitions)

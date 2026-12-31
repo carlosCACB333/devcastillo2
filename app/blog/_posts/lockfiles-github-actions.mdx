@@ -1,0 +1,109 @@
+---
+title: 'Lockfiles en GitHub Actions: fija las dependencias de tu CI'
+publishedAt: '2026-12-31'
+summary: 'GitHub Actions ya tiene lockfile. Qué problema resuelve, cómo activarlo con gh actions-lock, cómo comprobarlo en cada pull request y qué deja fuera.'
+tags: ['GitHub Actions', 'CI/CD', 'Seguridad']
+---
+
+Fijamos las versiones de npm, de Composer y de casi todo, pero en los flujos de CI seguimos escribiendo `uses: actions/checkout@v7` y confiando en que esa etiqueta apunte mañana al mismo código que hoy.
+
+Desde el 28 de octubre de 2026, GitHub Actions tiene su propio **lockfile** en disponibilidad general, también en el plan gratuito.
+
+## 1. 🏷️ El problema de las etiquetas
+
+Una etiqueta de Git se puede mover. Si alguien roba la cuenta de quien mantiene una acción, puede hacer que `v3` apunte a otro commit. Tu flujo no cambia ni una línea, pero en la siguiente ejecución corre código distinto, con acceso a los secretos que le hayas dado.
+
+Hasta ahora la recomendación era escribir el commit completo:
+
+```yaml
+- uses: mi-org/desplegar@3f2a9c1e5b7d8f0a1c2e4b6d8f0a2c4e6b8d0f1a # v3.1.0
+```
+
+Funciona, pero cuesta leerlo y no cubre las acciones que esa acción usa por dentro.
+
+## 2. 🔐 Qué hace el lockfile
+
+El archivo es `.github/workflows/actions.lock`. Guarda el commit exacto de cada acción, **incluidas las transitivas**, y tus flujos siguen siendo legibles:
+
+```yaml
+- uses: mi-org/desplegar@v3.1.0
+```
+
+GitHub ejecuta el commit guardado, aunque la etiqueta se mueva. También registra el identificador numérico del repositorio, para detectar que detrás del mismo nombre haya ahora otro proyecto.
+
+## 3. 🛠️ Cómo activarlo
+
+Se genera con una extensión de la línea de comandos de GitHub:
+
+```bash
+gh extension install github/gh-actions-lock
+gh actions-lock
+git add .github/workflows/
+```
+
+No se edita a mano. Vuelve a ejecutar `gh actions-lock` cuando añadas un flujo o cambies un `uses:`.
+
+Puedes empezar por un solo archivo, por ejemplo el que despliega a producción:
+
+```bash
+gh actions-lock .github/workflows/deploy.yml
+```
+
+Ten en cuenta que el comando puede tocar tus flujos: por defecto cambia versiones parciales como `v4` por la etiqueta completa. Si prefieres dejarlas como están, usa `--no-narrow`.
+
+## 4. ✅ Compruébalo en cada pull request
+
+El modo `--verify` no modifica nada y falla si el lockfile no corresponde a los flujos:
+
+```yaml
+name: verificar-lockfile
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/vX.Y.Z
+```
+
+Cambia `verify/vX.Y.Z` por la última etiqueta `verify/v*` del repositorio y ejecuta `gh actions-lock` una vez más para incluir también este flujo.
+
+## 5. 🤖 Cómo se actualiza
+
+Fijar versiones no debería significar quedarse atrás. Cuando Dependabot propone actualizar una acción, regenera su entrada del lockfile **en el mismo pull request**, sin configuración adicional.
+
+Para avanzar a mano las referencias que se han movido:
+
+```bash
+gh actions-lock --relock
+```
+
+Revisa el diff antes de aceptarlo. Es el momento en que decides confiar en el código nuevo.
+
+## 6. ⚠️ Lo que no cubre
+
+- **No dice si una acción es segura.** Si bloqueas código malicioso, ejecutarás código malicioso de forma muy reproducible.
+- **No bloquea los flujos reutilizables** de otros repositorios. Para esos hay que seguir escribiendo el commit completo.
+- **No bloquea imágenes de contenedor.** Fíjalas con su `@sha256:`.
+- **Las acciones locales** (`./mi-accion`) necesitan un paso aparte, que la extensión te indica.
+- **GitHub Enterprise Server** no está soportado por la extensión.
+
+Tampoco sustituye al resto de buenas prácticas: permisos mínimos en `permissions`, secretos solo donde hacen falta y pocas acciones de terceros.
+
+## ✍️ Conclusión
+
+Es de esas mejoras que cuestan poco y quitan un riesgo real: los flujos se leen igual que antes y el código que se ejecuta es el que revisaste. Yo empezaría por el flujo de despliegue, que suele ser el que tiene los secretos más valiosos.
+
+### Fuentes
+
+- [Anuncio de disponibilidad general, GitHub](https://github.blog/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available)
+- [Documentación de los lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+- [Repositorio de `gh-actions-lock`](https://github.com/github/gh-actions-lock)

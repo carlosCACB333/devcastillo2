@@ -1,0 +1,108 @@
+---
+title: 'TypeScript 7: el compilador en Go, hasta 10 veces más rápido'
+publishedAt: '2026-12-31'
+summary: 'Qué cambia con TypeScript 7, cuánto se gana en un proyecto pequeño, por qué falla typescript-eslint y cómo tener las dos versiones a la vez.'
+tags: ['TypeScript', 'Rendimiento', 'JavaScript']
+---
+
+TypeScript 7 salió en julio de 2026 con un cambio enorme por dentro: el compilador se reescribió en **Go**. El lenguaje es el mismo. Lo que cambia es cuánto esperas.
+
+En diciembre llegó la 7.1, que añade la API que faltaba en la primera versión. La probé en este portafolio.
+
+## 1. ⚡ Cuánto más rápido es
+
+Los números que publicó el equipo de TypeScript son de proyectos grandes:
+
+- **VS Code:** de 125,7 a 10,6 segundos.
+- **Sentry:** de 139,8 a 15,7 segundos.
+- **Playwright:** de 12,8 a 1,47 segundos.
+
+Mi portafolio es muchísimo más pequeño, unas 3300 líneas. Medí siete veces cada versión, sin caché incremental, y esta es la mediana de `tsc --noEmit`:
+
+- **TypeScript 6.0.3:** 2,40 segundos.
+- **TypeScript 7.1.2:** 0,22 segundos.
+
+Unas once veces más rápido. En un proyecto así no te cambia la vida, pero muestra que la mejora no es solo para repositorios gigantes.
+
+## 2. 🧵 De dónde sale la mejora
+
+En parte, de ejecutar código nativo en lugar de JavaScript. En parte, de repartir el trabajo entre varios núcleos: leer archivos, comprobar tipos y generar la salida se hacen en paralelo.
+
+Puedes ajustar cuántos comprobadores de tipos trabajan a la vez, que por defecto son cuatro:
+
+```bash
+npx tsc --noEmit --checkers 8
+```
+
+Más comprobadores usan más memoria. En una máquina de CI pequeña puede convenir bajar el número, o usar `--singleThreaded`.
+
+En mi caso, con un solo comprobador tardó 0,25 segundos, casi igual. En un proyecto pequeño el paralelismo apenas se nota.
+
+## 3. 🚨 Lo que puede fallar: las herramientas
+
+La API del compilador es nueva y distinta, y muchas herramientas usan la antigua. Al instalar la 7.1.2 en el portafolio, `tsc` y la compilación de Next.js funcionaron a la primera. ESLint, no:
+
+```bash
+Error: typescript-eslint does not support TS 7.0.
+```
+
+La solución oficial es instalar **las dos versiones** con alias de npm:
+
+```json
+{
+  "devDependencies": {
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}
+```
+
+Así, las herramientas que importan `typescript` reciben la versión 6, y tú tienes dos comandos: `tsc`, que es la 7, y `tsc6`. Con esta configuración ESLint volvió a pasar sin errores.
+
+## 4. 🧹 Pasa antes por la versión 6
+
+TypeScript 6 fue la versión de transición. Cambió valores por defecto y marcó opciones como obsoletas, y en la 7 esas opciones ya son errores.
+
+Revisa tu `tsconfig.json` si tienes:
+
+- `target: "es5"`;
+- `baseUrl`;
+- `moduleResolution: "node"`;
+- ningún valor para `strict`, porque ahora está activado por defecto;
+- ningún valor para `types`, porque ahora está vacío y los tipos globales, como los de Node.js, hay que indicarlos.
+
+Si usabas `baseUrl` solo para los alias, basta con escribir las rutas relativas:
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"]
+    }
+  }
+}
+```
+
+El orden que recomiendo: sube a la 6, deja el proyecto sin avisos y después pasa a la 7.
+
+## 5. 🆕 Qué añade la 7.1
+
+- La **nueva API**, con entradas separadas como `typescript/sync` y `typescript/async`. Es lo que necesitan las herramientas para adaptarse.
+- Declaraciones de módulos según los atributos de importación, por ejemplo `with { type: 'text' }`.
+- Comprobaciones más estrictas en algunos tipos condicionales, que pueden mostrar errores nuevos.
+- Más optimizaciones de velocidad y memoria.
+
+## 6. 🤔 ¿Actualizo ya?
+
+**Sí**, si la comprobación de tipos te hace esperar en CI o en el editor. Con los dos paquetes instalados el riesgo es bajo.
+
+**Con calma**, si dependes de herramientas que usan la API del compilador, como transformadores propios o generadores de código. Comprueba primero si ya soportan la 7.1.
+
+## ✍️ Conclusión
+
+Es una actualización poco habitual: casi no hay nada nuevo que aprender y se nota desde el primer minuto. El trabajo está en limpiar la configuración antigua y en convivir un tiempo con dos versiones, hasta que las herramientas se pongan al día.
+
+### Fuentes
+
+- [Anuncio de TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
+- [Anuncio de TypeScript 7.1](https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/)

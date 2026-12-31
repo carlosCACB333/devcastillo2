@@ -1,0 +1,122 @@
+---
+title: 'Cómo proteger tu proyecto de los ataques a npm'
+publishedAt: '2026-12-31'
+summary: 'Qué enseñó el gusano ChainDrop y cinco medidas concretas para npm y Bun: bloquear scripts, esperar unos días antes de instalar y cuidar los tokens.'
+tags: ['Seguridad', 'npm', 'JavaScript']
+---
+
+El 4 de agosto de 2026, un gusano llamado **ChainDrop** se propagó por npm en cuestión de horas. StepSecurity contó 444 paquetes y 2212 versiones comprometidas, y entre las primeras estaba `keyv`, con más de 150 millones de descargas semanales.
+
+Lo más inquietante es que no hacía falta instalar nada raro. `keyv`, `flat-cache` y `file-entry-cache` llegan a muchísimos proyectos como dependencias de otras herramientas, ESLint entre ellas.
+
+## 1. 🐛 Cómo funcionaba el ataque
+
+El recorrido fue este:
+
+1. El atacante consiguió un token de GitHub antiguo, con permisos completos, que el mantenedor creía haber sustituido.
+2. Subió código malicioso a los repositorios originales.
+3. El propio flujo de publicación del proyecto lo publicó en npm.
+4. Al instalar el paquete, un script `preinstall` descargaba y ejecutaba el resto.
+5. El programa robaba credenciales de npm, GitHub y la nube, y las usaba para publicar más paquetes infectados.
+
+También dejaba archivos en `.claude/` y `.vscode/` para volver a ejecutarse al abrir el proyecto con esas herramientas.
+
+El mantenedor, Jared Wray, publicó un análisis muy honesto de lo ocurrido. Usaba passkeys y doble factor. Bastó un token olvidado.
+
+## 2. 🔏 La procedencia no garantiza que el código sea seguro
+
+npm permite comprobar desde qué repositorio y con qué flujo se construyó un paquete. En este caso esa comprobación **salía bien**, porque los paquetes se construyeron en el flujo legítimo.
+
+La procedencia responde a "¿de dónde viene?", no a "¿alguien autorizó este cambio?". Es útil, pero no puede ser tu única defensa.
+
+## 3. 🚫 Bloquea los scripts de instalación
+
+Es la medida que más corta este tipo de ataque, porque el código se ejecutaba durante la instalación.
+
+**npm 12** ya bloquea por defecto los scripts de las dependencias. Para ver cuáles están pendientes y aprobar solo los que necesitas:
+
+```bash
+npm approve-scripts --allow-scripts-pending
+npm approve-scripts sharp
+```
+
+La aprobación queda en `package.json`, ligada a la versión que revisaste.
+
+Con una versión anterior de npm puedes desactivarlos todos en `.npmrc`:
+
+```bash
+ignore-scripts=true
+```
+
+Ten en cuenta que esta opción también afecta a los scripts `pre` y `post` de tu propio proyecto, así que pruébala antes de aplicarla a todo el equipo.
+
+**Bun** pide declarar en `trustedDependencies` los paquetes a los que permites ejecutar scripts:
+
+```json
+{
+  "trustedDependencies": ["mi-paquete-de-confianza"]
+}
+```
+
+## 4. ⏳ No instales versiones recién publicadas
+
+GitHub y npm retiraron las versiones infectadas en unas siete horas. Quien esperaba unos días antes de actualizar no llegó a recibirlas.
+
+En npm se configura en `.npmrc`, con el número en días:
+
+```bash
+min-release-age=7
+```
+
+En Bun va en `bunfig.toml`, y el número son segundos:
+
+```toml
+[install]
+minimumReleaseAge = 604800
+```
+
+Tiene un coste: los parches de seguridad también llegan más tarde. Ambos gestores permiten excluir paquetes concretos cuando necesitas una corrección urgente. En npm la opción es `min-release-age-exclude`, y en Bun, `minimumReleaseAgeExcludes`.
+
+## 5. 🔒 Instala exactamente lo que dice el lockfile
+
+En integración continua, usa siempre el comando que respeta el lockfile y falla si no coincide:
+
+```bash
+npm ci
+# o con Bun
+bun install --frozen-lockfile
+```
+
+Y revisa los cambios del lockfile en cada pull request. Si un cambio pequeño añade quince paquetes nuevos, merece una pregunta.
+
+## 6. 🔑 Revisa tus tokens hoy
+
+El ataque empezó por aquí, y es lo más barato de arreglar:
+
+- borra los tokens de GitHub y npm que ya no uses;
+- cambia los de permisos completos por otros limitados a un repositorio y con caducidad;
+- no guardes credenciales de producción en tu equipo de desarrollo;
+- da a cada flujo de CI solo los permisos que necesita.
+
+## 7. 🚨 Si crees que instalaste una versión afectada
+
+Busca primero en tu lockfile:
+
+```bash
+grep -nE 'keyv|flat-cache|file-entry-cache|cacheable' package-lock.json
+```
+
+Que aparezca el nombre no significa que estés afectado: compara la versión con la lista publicada. En este portafolio, por ejemplo, aparecen `keyv` 4.5.4 y `flat-cache` 4.0.1, que no están entre las versiones maliciosas.
+
+Si coincide, trata ese equipo como comprometido y cambia las credenciales **desde otro equipo limpio**. Un detalle importante: el gusano instalaba un vigilante que reaccionaba cuando se revocaba el token robado. StepSecurity recomienda eliminarlo antes de cambiar las claves, y su informe explica cómo.
+
+## ✍️ Conclusión
+
+No puedes revisar el código de cada dependencia, pero sí reducir lo que puede hacer una versión maliciosa. Si solo vas a hacer tres cosas, que sean estas: bloquear los scripts de instalación, esperar unos días antes de actualizar y borrar los tokens que ya no usas.
+
+### Fuentes
+
+- [Análisis de ChainDrop, StepSecurity](https://www.stepsecurity.io/blog/chaindrop-npm-worm)
+- [Análisis del mantenedor, Jared Wray](https://jaredwray.com/blog/keyv-and-cacheable-chaindrop-worm)
+- [Documentación de `npm approve-scripts`](https://docs.npmjs.com/cli/v12/commands/npm-approve-scripts)
+- [Documentación de `bun install`](https://bun.com/docs/pm/cli/install)

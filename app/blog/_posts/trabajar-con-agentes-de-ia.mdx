@@ -1,0 +1,84 @@
+---
+title: 'Cómo trabajo con agentes de IA sin perder el control del código'
+publishedAt: '2026-12-31'
+summary: 'Reglas prácticas para programar con agentes de IA, con dos errores reales que aparecieron al mejorar este portafolio y cómo se detectaron.'
+tags: ['IA', 'Claude Code', 'Buenas prácticas']
+---
+
+En la encuesta de Stack Overflow de 2026, el 73 % de quienes usan asistentes o agentes de IA para programar lo hace a diario. Pero los usan sobre todo para generar código en áreas que ya conocen (67 %) y para depurar (61 %). Solo un 20 % los usa para desplegar u operar sistemas en producción.
+
+Me parece un reparto sensato. Un agente escribe código muy rápido, y también se equivoca con mucha seguridad.
+
+Este portafolio lo mejoré con Claude Code: quité una librería de interfaz, hice las páginas estáticas y corregí la accesibilidad. Estas son las reglas que me funcionaron, con los errores incluidos.
+
+## 1. 🎯 Pide un resultado que se pueda comprobar
+
+"Mejora el rendimiento" no se puede verificar. Esto sí:
+
+- quita la librería sin que cambie el aspecto;
+- la página no debe moverse mientras carga;
+- una dirección que no existe debe devolver un 404 real.
+
+Si no sabes cómo comprobarías el resultado, el agente tampoco.
+
+## 2. 📏 Mide antes y después
+
+Al optimizar el blog, el agente quitó una pantalla de carga que parecía sobrar. El código era más simple, compilaba y pasaba el linter.
+
+Pero al medir con Lighthouse apareció un problema: el contenido **saltaba** al cargar. El desplazamiento acumulado (CLS) era de 0,875, cuando lo recomendable es no pasar de 0,1. Leyendo el diff no se veía nada raro.
+
+Se corrigió antes de publicar. Sin la medición habría llegado a producción con apariencia de mejora.
+
+## 3. 🔍 Comprueba también lo que no ibas a tocar
+
+Otro caso: al aplicar la tipografía correcta en toda la web, el currículum se veía perfecto en pantalla. En el PDF exportado, en cambio, desaparecían espacios entre palabras al extraer el texto.
+
+A simple vista era invisible. Para un filtro automático de selección de personal, que lee ese texto, habría sido un desastre. Se detectó comparando el texto extraído antes y después, y la solución fue que el currículum mantuviera la fuente del sistema.
+
+La lección es buscar qué más depende de lo que acabas de cambiar.
+
+## 4. ✂️ Cambios pequeños y separados
+
+Un commit por idea: quitar la librería, hacer estáticas las páginas, corregir el salto. Así puedes revisar cada uno con atención y deshacer solo el que falle.
+
+Un diff de tres mil líneas no se revisa, se aprueba por cansancio.
+
+## 5. 🚧 Pon barreras que no dependan de la memoria
+
+Las instrucciones escritas ayudan, pero una regla automática no se olvida. Cuando creé los componentes propios, quería que siempre se importaran desde una única entrada. En vez de repetirlo, quedó en ESLint:
+
+```js
+'no-restricted-imports': ['error', {
+  patterns: [{
+    group: ['**/_components/ui/*'],
+    message: "Importa los componentes base desde '@/app/_components/ui'.",
+  }],
+}]
+```
+
+Tipos, linter, formato y compilación en cada commit. Sirven igual para personas que para agentes.
+
+## 6. 🔐 Limita lo que puede hacer
+
+- Trabaja en una rama y comprueba una vista previa antes de publicar.
+- Reserva para ti las acciones difíciles de deshacer: publicar, borrar datos, enviar mensajes.
+- No pegues contraseñas ni claves en la conversación.
+- Trata lo que el agente lee en internet como información, no como órdenes.
+
+El gusano que atacó npm en agosto de 2026 dejaba archivos en la carpeta `.claude/` para ejecutarse al iniciar una sesión. La configuración de tus agentes también es código, y también se revisa. Lo cuento en [cómo proteger tu proyecto de los ataques a npm](/blog/proteger-proyecto-ataques-npm).
+
+## 7. 📚 Pide fuentes
+
+Los agentes pueden dar datos antiguos o inventados con el mismo tono que los correctos. En la encuesta, el 93 % señala que necesita saber de dónde sale la información para confiar en ella.
+
+Pide el enlace a la documentación oficial y ábrelo cuando el dato importe. Este mismo blog es un ejemplo: preparo los artículos con ayuda de IA, a partir de fuentes oficiales que enlazo al final, y ejecuto los ejemplos cuando es posible.
+
+## ✍️ Conclusión
+
+Trabajar con agentes no elimina el criterio técnico, lo mueve de sitio. Escribes menos código y dedicas más tiempo a definir qué quieres, comprobar el resultado y decidir qué se publica.
+
+La regla que resume las demás: no aceptes un cambio que no sepas cómo comprobar.
+
+### Fuentes
+
+- [Resultados de la encuesta de Stack Overflow 2026](https://stackoverflow.blog/2026/12/29/the-results-of-the-2026-developer-survey-are-here/)
