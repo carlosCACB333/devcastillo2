@@ -48,6 +48,11 @@ function Code({ children, ...props }: { children: string }) {
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
 }
 
+/** Con `tabIndex`, el código más ancho que la pantalla se puede desplazar con el teclado. */
+function Pre(props: ComponentProps<'pre'>) {
+  return <pre tabIndex={0} {...props} />;
+}
+
 type HeadingProps = ComponentProps<'h2'>;
 
 /** Los ids los genera rehypeHeadingIds; aquí solo se añade el enlace ancla. */
@@ -86,6 +91,7 @@ export function CustomMDX(props: MDXRemoteProps) {
         Image: RoundedImage,
         a: CustomLink,
         code: Code,
+        pre: Pre,
         Table,
         ...(props.components || {}),
       }}

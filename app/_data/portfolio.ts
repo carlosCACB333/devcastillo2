@@ -27,7 +27,6 @@ export interface EducationItem {
 
 export interface Profile {
   name: string;
-  nickname: string;
   shortName: string;
   avatarUrl: string;
   role: string;
@@ -44,7 +43,6 @@ export interface Profile {
 export const profile: Profile = {
   name: 'Carlos Castillo',
   shortName: 'Carlos',
-  nickname: 'CC',
   avatarUrl: '/profile.webp',
   role: 'Desarrollador Full-Stack | Ingeniero de Sistemas',
   location: 'Ancash, Perú',

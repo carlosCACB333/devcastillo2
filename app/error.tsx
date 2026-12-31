@@ -13,7 +13,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           </div>
           <h1 className='text-4xl font-semibold tracking-tight'>Algo salió mal</h1>
           <p className='text-foreground-2 mx-auto max-w-md text-base leading-7'>
-            Ocurrió un error inesperado. Ya lo registramos, pero podés intentar de nuevo mientras lo revisamos.
+            Ocurrió un error inesperado. Puedes intentarlo de nuevo o volver al inicio.
           </p>
           {error.digest && <p className='text-foreground/40 text-xs'>Error ID: {error.digest}</p>}
         </div>

@@ -75,7 +75,7 @@ export const CardSimple = ({
         <Link
           href={href}
           aria-label={linkText}
-          className='focus-visible:ring-primary/60 absolute inset-0 z-20 rounded-2xl outline-none focus-visible:ring-2'
+          className='focus-visible:ring-accent absolute inset-0 z-20 rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-inset'
           target={isExternal ? '_blank' : undefined}
           rel={isExternal ? 'noreferrer' : undefined}
         >

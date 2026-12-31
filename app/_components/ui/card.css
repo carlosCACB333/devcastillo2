@@ -1,6 +1,6 @@
 @layer components {
   .card {
-    @apply bg-surface relative flex flex-col gap-3 rounded-3xl border border-(--app-border) p-4 backdrop-blur-xl;
+    @apply bg-surface relative flex flex-col gap-3 rounded-3xl border border-(--app-border) p-4;
     box-shadow: var(--surface-shadow);
   }
 

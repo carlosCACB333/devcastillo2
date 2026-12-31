@@ -15,7 +15,7 @@ export const HomeContact = () => {
             decisiones que reduzcan deuda futura.
           </p>
           <a
-            className={buttonVariants({ size: 'lg', className: 'gap-0 bg-green-600 text-white hover:bg-green-700' })}
+            className={buttonVariants({ size: 'lg', className: 'gap-0 bg-green-700 text-white hover:bg-green-800' })}
             href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappMessage)}`}
             target='_blank'
             rel='noopener noreferrer'

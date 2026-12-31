@@ -45,6 +45,7 @@ export const NavBar = ({ profile }: Props) => {
         <div className='flex items-center max-md:flex-col'>
           <ButtonLink
             href={profile.linkedin as Route}
+            aria-label='LinkedIn'
             target='_blank'
             rel='noreferrer'
             size='sm'
@@ -55,6 +56,7 @@ export const NavBar = ({ profile }: Props) => {
           </ButtonLink>
           <ButtonLink
             href={profile.github as Route}
+            aria-label='GitHub'
             target='_blank'
             rel='noreferrer'
             size='sm'

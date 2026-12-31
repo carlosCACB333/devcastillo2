@@ -10,7 +10,7 @@ export default function NotFound() {
           </div>
           <h1 className='text-4xl font-semibold tracking-tight'>Página no encontrada</h1>
           <p className='text-foreground-2 mx-auto max-w-md text-base leading-7'>
-            La página que buscas no existe o fue movida. Revisá la URL o volvé al inicio.
+            La página que buscas no existe o fue movida. Revisa la dirección o vuelve al inicio.
           </p>
         </div>
 

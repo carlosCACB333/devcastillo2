@@ -55,8 +55,8 @@
   }
 
   .btn-primary {
-    --btn-bg: var(--accent);
-    --btn-bg-hover: var(--accent-hover);
+    --btn-bg: var(--accent-solid);
+    --btn-bg-hover: var(--accent-solid-hover);
     --btn-fg: var(--accent-foreground);
   }
 

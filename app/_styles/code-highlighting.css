@@ -1,12 +1,12 @@
 :root {
   --sh-class: #5b21b6;
   --sh-identifier: #0f172a;
-  --sh-sign: #94a3b8;
-  --sh-string: #0d9488;
-  --sh-keyword: #db2777;
-  --sh-comment: #6b7280;
-  --sh-jsxliterals: #8b5cf6;
-  --sh-entity: #0284c7;
+  --sh-sign: #5b6b82;
+  --sh-string: #0f766e;
+  --sh-keyword: #be185d;
+  --sh-comment: #5b6472;
+  --sh-jsxliterals: #7c3aed;
+  --sh-entity: #0369a1;
   --sh-property: #2563eb;
 }
 

@@ -25,11 +25,11 @@ const CONTENT_ID = 'post-content';
  */
 export default function BlogPostPage({ params }: PageProps<'/blog/[slug]'>) {
   return (
-    <div className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16'>
+    <main className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16'>
       <Suspense fallback={<PostSkeleton />}>
         <BlogPostContent params={params} />
       </Suspense>
-    </div>
+    </main>
   );
 }
 

@@ -222,7 +222,7 @@ export const TableOfContentsMobile = ({ items, targetId }: Props) => {
     <details
       open={open}
       onToggle={(event) => setOpen(event.currentTarget.open)}
-      className='group rounded-2xl border border-(--app-border) backdrop-blur-xl lg:hidden'
+      className='group rounded-2xl border border-(--app-border) lg:hidden'
     >
       <summary className='flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden'>
         <span className='flex min-w-0 items-center gap-2'>
