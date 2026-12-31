@@ -51,6 +51,11 @@
   color: var(--prose-body);
 }
 
+/* Profesión, bajo el nombre. */
+.cv h1 + p {
+  font-size: 1.125rem;
+}
+
 .cv hr {
   margin-top: 1.75rem;
   margin-bottom: 1.75rem;
@@ -104,6 +109,10 @@
     margin-bottom: 0.15rem;
     font-size: 9.5pt;
     line-height: 1.45;
+  }
+
+  .cv h1 + p {
+    font-size: 12pt;
   }
 
   .cv h1 + p + p {

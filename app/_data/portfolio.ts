@@ -54,7 +54,7 @@ export const profile: Profile = {
   linkedin: 'https://linkedin.com/in/CarlosCastilloBlas',
   github: 'https://github.com/carlosCACB333',
   summary:
-    'Ingeniero de Sistemas e Informática con más de 3 años de experiencia como desarrollador full-stack. Me enfoco en soluciones limpias, escalables y orientadas a producto, con experiencia en microservicios, frontend moderno y arquitecturas mantenibles.',
+    'Ingeniero de Sistemas e Informática con 4 años de experiencia como desarrollador full-stack. Me enfoco en soluciones limpias, escalables y orientadas a producto, con experiencia en microservicios, frontend moderno y arquitecturas mantenibles.',
   cv: '/cv',
 };
 
@@ -62,7 +62,7 @@ export const whatsappMessage = `Hola Carlos, vi tu portafolio y me gustaría con
 
 export const highlights: Highlight[] = [
   {
-    value: '3+',
+    value: '4',
     label: 'años de experiencia',
     note: 'Construyendo software para productos de alta demanda.',
   },
@@ -80,24 +80,28 @@ export const highlights: Highlight[] = [
 
 export const experiences: Experience[] = [
   {
-    role: 'Desarrollador Frontend',
+    role: 'Desarrollador Full-Stack',
     company: 'Gestfy',
     period: 'Noviembre 2025 – Actualidad',
-    summary: 'Construyo interfaces para una plataforma ISP enfocada en operación y métricas en tiempo real.',
+    summary:
+      'Desarrollo en equipo un CRM/ERP para proveedores de internet (ISP): clientes, ventas, facturación, almacén, tickets y red.',
     achievements: [
-      'Desarrollo de interfaces con React y React Router para navegación fluida entre módulos.',
-      'Dashboards con gráficas, tablas, calendarios y mapas para monitoreo operativo y comercial.',
-      'Gestión de estado con Zustand y Redux, integrando APIs REST y componentes reutilizables.',
+      'APIs REST con PHP, Symfony y API Platform, con colas, procesos asíncronos y caché en Redis.',
+      'Evolución de la plataforma heredada y migración a una nueva arquitectura con React y TypeScript.',
+      'CI/CD y despliegues con GitHub Actions y Docker, pruebas automatizadas y agentes de IA (Claude Code).',
     ],
     technologies: [
+      'PHP',
+      'Symfony',
+      'API Platform',
+      'MariaDB',
+      'Redis',
       'React',
-      'React Router',
       'TypeScript',
-      'TanStack Query',
-      'FullCalendar',
-      'Bootstrap',
-      'Redux',
-      'Zustand',
+      'Docker',
+      'Playwright',
+      'GitHub Actions',
+      'Claude Code',
     ],
   },
   {
@@ -119,7 +123,8 @@ export const experiences: Experience[] = [
     summary:
       'Trabajé en servicios de alta concurrencia para una billetera digital con foco en rendimiento y confiabilidad.',
     achievements: [
-      'Microservicios escalables y optimización de consultas y endpoints para reducir latencia.',
+      'Microservicios con Python (FastAPI) y Go, y optimización de consultas y endpoints para reducir latencia.',
+      'Servicios de AWS: API Gateway, SQS, SNS, ECS, EC2, S3, RDS y DynamoDB.',
       'Interoperabilidad con otras billeteras digitales e integraciones seguras.',
       'Migración de deuda técnica con arquitectura hexagonal, clean architecture y pruebas automatizadas.',
     ],
@@ -130,23 +135,34 @@ export const experiences: Experience[] = [
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Lenguajes',
-    items: ['Python', 'TypeScript', 'Golang', 'Java', 'Rust', 'SQL'],
+    items: ['Python', 'Go', 'TypeScript', 'JavaScript', 'PHP', 'Java', 'Rust', 'SQL'],
+  },
+  {
+    title: 'Backend',
+    items: [
+      'FastAPI',
+      'Django',
+      'Node.js',
+      'Nest.js',
+      'Symfony',
+      'API Platform',
+      'Fiber',
+      'GraphQL',
+      'gRPC',
+      'WebSockets',
+    ],
   },
   {
     title: 'Frontend',
     items: ['React', 'Next.js', 'React Native', 'Tailwind CSS', 'Bootstrap', 'Redux', 'Zustand'],
   },
   {
-    title: 'Backend',
-    items: ['FastAPI', 'Node.js', 'Nest.js', 'Django', 'Fiber', 'gRPC'],
-  },
-  {
     title: 'Infraestructura y DevOps',
-    items: ['AWS', 'Docker', 'Kubernetes', 'GitHub Actions'],
+    items: ['AWS', 'Docker', 'Kubernetes', 'Terraform', 'GitHub Actions', 'Linux', 'Nginx'],
   },
   {
     title: 'Arquitectura',
-    items: ['gRPC', 'CQRS', 'Arquitectura Limpia', 'Microservicios', 'Arquitectura Hexagonal'],
+    items: ['Microservicios', 'Arquitectura Hexagonal', 'Arquitectura Limpia', 'Eventos', 'CQRS', 'SOLID'],
   },
   {
     title: 'Colaboración',
