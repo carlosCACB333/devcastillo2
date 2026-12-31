@@ -130,7 +130,7 @@ export const experiences: Experience[] = [
   },
   {
     role: 'Desarrollador Backend',
-    company: 'Regob EIRL (Cliente BIM)',
+    company: 'Netdreams Perú (Cliente BIM)',
     period: 'Enero 2023 – Diciembre 2024',
     summary: 'Desarrollé microservicios de alta concurrencia y transaccionalidad para la billetera digital BIM.',
     achievements: [

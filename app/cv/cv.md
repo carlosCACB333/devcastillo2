@@ -41,7 +41,7 @@ Desarrollador Full-Stack e Ingeniero de Sistemas e Informática con **4 años de
 
 ---
 
-### Desarrollador Backend | Regob EIRL (Cliente BIM) | _Enero 2023 – Diciembre 2024_
+### Desarrollador Backend | Netdreams Perú (Cliente BIM) | _Enero 2023 – Diciembre 2024_
 
 - Desarrollé **microservicios escalables** con **Python (FastAPI)** y **Go** para la billetera digital BIM, con foco en alta disponibilidad.
 - Trabajé con servicios de **AWS**: **API Gateway**, **SQS y SNS** (mensajería asíncrona), **ECS y EC2** (cómputo), **S3**, **RDS y DynamoDB** (datos).
