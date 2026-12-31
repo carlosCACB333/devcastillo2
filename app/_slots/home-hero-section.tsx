@@ -27,9 +27,8 @@ export const HeroSection = () => {
             Ver LinkedIn
             <Link.Icon />
           </ButtonLink>
-          <ButtonLink className={`space-x-1`} href={profile.cv as Route} size='lg' variant='secondary' target='_blank'>
-            Descargar CV
-            <Link.Icon />
+          <ButtonLink href={profile.cv as Route} size='lg' variant='secondary'>
+            Ver CV
           </ButtonLink>
         </div>
 

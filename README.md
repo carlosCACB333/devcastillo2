@@ -17,13 +17,10 @@ En la cual podrás encontrar información sobre mi, mis proyectos y mis redes so
 
 [https://devcastillo.com](https://devcastillo.com)
 
-## convertir cv.md a pdf
+## CV
 
-```bash
-pandoc public/cv.md -o public/cv.html
-```
-
-abrir en el navegador e imprimir como pdf
+El contenido está en `app/cv/cv.md` y se muestra en `/cv`. Los botones abren el diálogo de impresión del
+navegador: «Guardar PDF (A3)», igual que en pantalla, e «Imprimir (A4)».
 
 ## Formto de los posts del blog
 

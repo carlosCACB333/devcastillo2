@@ -1,12 +1,8 @@
-<div style="text-align: center;">
-
 # Carlos Castillo Blas
 
 **Desarrollador Full-Stack | Ingeniero de Sistemas**
 
 📍 Ancash, Perú | 🔗 [LinkedIn](https://linkedin.com/in/CarlosCastilloBlas) | 🌐 [devcastillo.com](https://devcastillo.com) | 📧 carloscb8080@gmail.com
-
-</div>
 
 _Ingeniero de Sistemas e Informática con **más de 3 años de experiencia** como Desarrollador Full-Stack. Apasionado por la tecnología y el desarrollo de software, con mentalidad proactiva, autodidacta y orientada al trabajo en equipo. Especializado en **microservicios escalables**, **arquitecturas modernas** y **metodologías ágiles**._
 

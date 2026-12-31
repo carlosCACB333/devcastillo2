@@ -80,3 +80,19 @@ export const AlertCircleIcon = (props: IconProps) => (
     <path d='M12 16v.01' />
   </Svg>
 );
+
+export const DownloadIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' />
+    <path d='M7 11l5 5l5 -5' />
+    <path d='M12 4v12' />
+  </Svg>
+);
+
+export const PrinterIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d='M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2' />
+    <path d='M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4' />
+    <path d='M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4' />
+  </Svg>
+);

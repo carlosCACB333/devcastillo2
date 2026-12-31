@@ -1,0 +1,169 @@
+/* Ajustes del CV sobre `.prose` (blog.css) y su versión para imprimir o guardar como PDF. */
+
+/* Hoja de papel: siempre clara, también en modo oscuro. */
+.cv {
+  --prose-heading: #111;
+  --prose-body: #222;
+  --prose-muted: #555;
+  --prose-border: #ccc;
+  --prose-surface-strong: #f1f1f1;
+  color: #222;
+  padding: 16mm 18mm;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(15 23 42 / 0.08),
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 20px 48px rgb(0 0 0 / 0.22);
+}
+
+@media (width < 48rem) {
+  .cv {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+.cv h1,
+.cv h1 + p,
+.cv h1 + p + p {
+  text-align: center;
+}
+
+.cv > h1:first-child {
+  margin-top: 0 !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.cv h1 + p,
+.cv h1 + p + p {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.cv h1 + p + p {
+  margin-bottom: 2rem;
+}
+
+.cv p,
+.cv li {
+  font-size: 1rem;
+  line-height: 1.75rem;
+  color: var(--prose-body);
+}
+
+.cv hr {
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.cv h2,
+.cv h3 {
+  margin-top: 1.5rem;
+}
+
+.cv h3 em {
+  font-weight: 400;
+  color: var(--prose-muted);
+}
+
+.cv code {
+  border-radius: 0.375rem;
+  background: var(--prose-surface-strong);
+  padding: 0.1rem 0.4rem;
+  font-size: 0.875em;
+}
+
+/* Hoja A3 a tamaño real: mismas medidas que el PDF de `cv-actions.tsx`. */
+@media screen and (width >= 75rem) {
+  .cv {
+    min-height: 420mm;
+    padding: 14mm 20mm;
+  }
+}
+
+/* Tipografía compartida por la hoja A3 en pantalla y la impresión, para que coincidan. */
+@media print, (width >= 75rem) {
+  .cv > h1:first-child {
+    margin: 0 0 0.25rem !important;
+    font-size: 18pt;
+  }
+
+  .cv h2 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 13pt;
+  }
+
+  .cv h3 {
+    margin: 0.5rem 0 0.25rem;
+    font-size: 11pt;
+  }
+
+  .cv p,
+  .cv li {
+    margin-top: 0.15rem;
+    margin-bottom: 0.15rem;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+
+  .cv h1 + p + p {
+    margin-bottom: 0.5rem;
+  }
+
+  .cv ul > li {
+    margin-top: 0.15rem;
+  }
+
+  .cv ul {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .cv hr {
+    margin-top: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+}
+
+@media print {
+  /* Sin margen de página, el navegador no añade su encabezado y pie (fecha, título, URL). */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  /* Siempre en claro, aunque el sitio esté en modo oscuro. */
+  html:has(.cv) {
+    color-scheme: light !important;
+    background: #fff;
+  }
+
+  body:has(.cv) {
+    min-height: 0;
+    background: #fff;
+  }
+
+  .cv {
+    /* El margen del papel va aquí; `clone` lo repite en cada página. */
+    padding: 12mm 14mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    /* Imprime los fondos aunque «Gráficos de fondo» esté desmarcado. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .cv .anchor {
+    display: none;
+  }
+
+  .cv :is(h2, h3) {
+    break-after: avoid;
+  }
+
+  .cv :is(p, li) {
+    break-inside: avoid;
+  }
+}

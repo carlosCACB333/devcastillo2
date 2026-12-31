@@ -55,7 +55,7 @@ export const profile: Profile = {
   github: 'https://github.com/carlosCACB333',
   summary:
     'Ingeniero de Sistemas e Informática con más de 3 años de experiencia como desarrollador full-stack. Me enfoco en soluciones limpias, escalables y orientadas a producto, con experiencia en microservicios, frontend moderno y arquitecturas mantenibles.',
-  cv: '/cv.pdf',
+  cv: '/cv',
 };
 
 export const whatsappMessage = `Hola Carlos, vi tu portafolio y me gustaría conectar.`;

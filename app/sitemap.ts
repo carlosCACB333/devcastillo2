@@ -27,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
     },
     {
+      url: createUrl('/cv'),
+      changeFrequency: 'yearly',
+      priority: 0.8,
+      lastModified,
+    },
+    {
       url: createUrl('/certificates'),
       changeFrequency: 'yearly',
       priority: 0.8,
