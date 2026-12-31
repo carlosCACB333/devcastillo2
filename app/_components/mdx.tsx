@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MDXRemote, MDXRemoteProps } from 'next-mdx-remote/rsc';
@@ -25,20 +26,17 @@ function Table({ data }: { data: { headers: string[]; rows: string[][] } }) {
   );
 }
 
-function CustomLink({ href, ...props }: ComponentProps<typeof Link>) {
-  if ((href as string).startsWith('/')) {
-    return (
-      <Link href={href} {...props}>
-        {props.children}
-      </Link>
-    );
+function CustomLink({ href = '', ...props }: ComponentProps<'a'>) {
+  if (href.startsWith('/')) {
+    return <Link href={href as Route} {...props} />;
   }
 
-  if ((href as string).startsWith('#')) {
-    return <a {...props} />;
+  if (/^https?:/.test(href)) {
+    return <a href={href} target='_blank' rel='noopener noreferrer' {...props} />;
   }
 
-  return <a target='_blank' rel='noopener noreferrer' {...props} />;
+  // Anclas, mailto: y tel:
+  return <a href={href} {...props} />;
 }
 
 function RoundedImage({ alt, ...props }: ComponentProps<typeof Image>) {
