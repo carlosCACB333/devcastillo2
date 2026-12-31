@@ -7,17 +7,21 @@ export const siteUrl = envs.SITE_URL.replace(/\/$/, '');
 export const absoluteUrl = (path = '/') => new URL(path, `${siteUrl}/`).toString();
 
 export const siteDescription =
-  'Portfolio de Carlos Castillo, desarrollador full-stack e Ingeniero de Sistemas en Perú. Experiencia en microservicios, cloud, Next.js, React y arquitecturas escalables.';
+  'Portfolio de Carlos Castillo, desarrollador full-stack e Ingeniero de Sistemas en Perú. 4 años de experiencia en microservicios y AWS con Python, Go, Node.js y React.';
 
 export const siteKeywords = [
   'Carlos Castillo',
   'desarrollador full-stack',
   'desarrollador backend',
   'ingeniero de sistemas',
+  'Python',
+  'Go',
+  'Node.js',
   'Next.js',
   'React',
   'TypeScript',
   'microservicios',
+  'AWS',
   'portfolio',
   'Perú',
 ];

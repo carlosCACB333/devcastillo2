@@ -58,7 +58,7 @@ Desarrollador Full-Stack e Ingeniero de Sistemas e Informática con **4 años de
 ## Habilidades Técnicas
 
 - **Lenguajes:** `Python`, `Go (Golang)`, `TypeScript`, `JavaScript`, `PHP`, `SQL`, `Java`, `Rust`, `HTML`, `CSS`
-- **Backend:** `FastAPI`, `Django`, `Node.js`, `Nest.js`, `Symfony`, `API Platform`, `APIs REST`, `GraphQL`, `gRPC`, `WebSockets`
+- **Backend:** `FastAPI`, `Django`, `Node.js`, `Nest.js`, `Symfony`, `API Platform`, `Fiber`, `APIs REST`, `GraphQL`, `gRPC`, `WebSockets`
 - **Frontend:** `React`, `Next.js`, `React Native`, `React Router`, `TanStack Query`, `Redux`, `Zustand`, `Tailwind CSS`, `Bootstrap`
 - **Bases de datos:** `PostgreSQL`, `MySQL`, `MariaDB`, `MongoDB`, `Redis`
 - **AWS:** `Lambda`, `API Gateway`, `EC2`, `ECS`, `S3`, `RDS`, `DynamoDB`, `SQS`, `SNS`, `CloudFront`, `IAM`
@@ -66,7 +66,7 @@ Desarrollador Full-Stack e Ingeniero de Sistemas e Informática con **4 años de
 - **Arquitectura:** `Microservicios`, `Arquitectura hexagonal`, `Arquitectura limpia`, `Arquitectura orientada a eventos`, `CQRS`, `SOLID`, `Clean Code`
 - **Pruebas y calidad:** `Pytest`, `Jest`, `Vitest`, `Playwright`, `PHPUnit`, `PHPStan`
 - **Seguridad:** `OAuth 2.0`, `JWT`, `Auth0`, `OWASP Top 10`
-- **Herramientas y metodologías:** `Git`, `GitHub`, `Claude Code`, `agentes de IA`, `Agile`, `Scrum`
+- **Herramientas y metodologías:** `Git`, `GitHub`, `CodeCommit`, `Claude Code`, `agentes de IA`, `Agile`, `Scrum`
 
 ---
 

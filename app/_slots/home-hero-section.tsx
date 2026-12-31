@@ -12,7 +12,7 @@ export const HeroSection = () => {
       <div id='sobre-mi' className='space-y-8'>
         <div className='space-y-5'>
           <Chip size='sm' variant='soft'>
-            Disponible para proyectos de producto y backend
+            Disponible para proyectos full-stack y backend
           </Chip>
           <div className='space-y-4'>
             <h1 className='max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl'>{profile.name}</h1>
@@ -54,8 +54,8 @@ export const HeroSection = () => {
             experiencia de usuario.
           </p>
           <p>
-            He trabajado en frontend, backend y arquitectura, conectando equipos, APIs y negocio con un criterio
-            práctico de ingeniería.
+            He trabajado en una billetera digital de alta concurrencia y en un CRM/ERP para proveedores de internet, con
+            AWS, Docker, CI/CD y agentes de IA en mi flujo de desarrollo.
           </p>
         </div>
 

@@ -47,14 +47,14 @@ export const profile: Profile = {
   nickname: 'CC',
   avatarUrl: '/profile.webp',
   role: 'Desarrollador Full-Stack | Ingeniero de Sistemas',
-  location: 'Perú',
+  location: 'Ancash, Perú',
   email: 'carloscb8080@gmail.com',
   phone: '+51 922620827',
   website: 'https://devcastillo.com',
   linkedin: 'https://linkedin.com/in/CarlosCastilloBlas',
   github: 'https://github.com/carlosCACB333',
   summary:
-    'Ingeniero de Sistemas e Informática con 4 años de experiencia como desarrollador full-stack. Me enfoco en soluciones limpias, escalables y orientadas a producto, con experiencia en microservicios, frontend moderno y arquitecturas mantenibles.',
+    'Desarrollador Full-Stack e Ingeniero de Sistemas e Informática con 4 años de experiencia en aplicaciones web, APIs REST y microservicios escalables con Python (FastAPI), Go, Node.js (Nest.js) y React (Next.js, TypeScript).',
   cv: '/cv',
 };
 
@@ -84,11 +84,13 @@ export const experiences: Experience[] = [
     company: 'Gestfy',
     period: 'Noviembre 2025 – Actualidad',
     summary:
-      'Desarrollo en equipo un CRM/ERP para proveedores de internet (ISP): clientes, ventas, facturación, almacén, tickets y red.',
+      'Desarrollo en equipo un CRM/ERP para proveedores de internet (ISP): clientes, ventas, facturación, contabilidad, tesorería, almacén, tickets, recursos humanos y gestión de red.',
     achievements: [
-      'APIs REST con PHP, Symfony y API Platform, con colas, procesos asíncronos y caché en Redis.',
-      'Evolución de la plataforma heredada y migración a una nueva arquitectura con React y TypeScript.',
-      'CI/CD y despliegues con GitHub Actions y Docker, pruebas automatizadas y agentes de IA (Claude Code).',
+      'Evolución de la plataforma heredada y migración a una nueva arquitectura con PHP, Symfony, API Platform, React y TypeScript.',
+      'APIs REST con Doctrine ORM y MariaDB, colas, procesos asíncronos y tareas programadas, y caché en Redis.',
+      'Dashboards, agenda de técnicos con calendario, Gantt y mapas, embudo de ventas, informes y firma de documentos.',
+      'Participación en la integración continua y los despliegues (CI/CD) con GitHub Actions y Docker.',
+      'Pruebas automatizadas y agentes de IA (Claude Code) en el desarrollo y la revisión de código.',
     ],
     technologies: [
       'PHP',
@@ -99,6 +101,8 @@ export const experiences: Experience[] = [
       'React',
       'TypeScript',
       'Docker',
+      'PHPUnit',
+      'Vitest',
       'Playwright',
       'GitHub Actions',
       'Claude Code',
@@ -108,34 +112,43 @@ export const experiences: Experience[] = [
     role: 'Desarrollador Full-Stack',
     company: 'TypeSubs',
     period: 'Octubre 2024 – Octubre 2025',
-    summary: 'Diseñé y desarrollé interfaces y servicios para una experiencia moderna, accesible y escalable.',
+    summary: 'Diseñé y desarrollé la arquitectura del sistema, sus interfaces y sus microservicios.',
     achievements: [
-      'Integración de Mercado Pago y autenticación segura con Auth0.',
-      'Uso de SSR, SSG e ISR para mejorar rendimiento, SEO y tiempos de carga.',
-      'Arquitectura con Next.js, React.js y microservicios en Node.js y Nest.js.',
+      'Arquitectura con Next.js y React.js, y microservicios escalables con Node.js y Nest.js.',
+      'Integración de la pasarela de pagos Mercado Pago y autenticación de usuarios con Auth0.',
+      'SSR, SSG, ISR y streaming de datos para mejorar el rendimiento, el SEO y los tiempos de carga.',
     ],
-    technologies: ['Node.js', 'React.js', 'Next.js', 'Tailwind CSS', 'Redux', 'TypeScript', 'Nest.js'],
+    technologies: [
+      'Node.js',
+      'Nest.js',
+      'React.js',
+      'Next.js',
+      'TypeScript',
+      'Redux',
+      'Tailwind CSS',
+      'Auth0',
+      'Mercado Pago',
+    ],
   },
   {
     role: 'Desarrollador Backend',
     company: 'Regob EIRL (Cliente BIM)',
     period: 'Enero 2023 – Diciembre 2024',
-    summary:
-      'Trabajé en servicios de alta concurrencia para una billetera digital con foco en rendimiento y confiabilidad.',
+    summary: 'Desarrollé microservicios de alta concurrencia y transaccionalidad para la billetera digital BIM.',
     achievements: [
-      'Microservicios con Python (FastAPI) y Go, y optimización de consultas y endpoints para reducir latencia.',
+      'Microservicios con Python (FastAPI) y Go, y colaboración en el desarrollo del nuevo core backend.',
       'Servicios de AWS: API Gateway, SQS, SNS, ECS, EC2, S3, RDS y DynamoDB.',
-      'Interoperabilidad con otras billeteras digitales e integraciones seguras.',
-      'Migración de deuda técnica con arquitectura hexagonal, clean architecture y pruebas automatizadas.',
+      'Optimización de consultas y endpoints, e interoperabilidad con otras billeteras digitales.',
+      'Migración de deuda técnica hacia arquitectura hexagonal y limpia, con pruebas automatizadas.',
     ],
-    technologies: ['Python', 'FastAPI', 'Golang', 'PostgreSQL', 'MySQL', 'DynamoDB', 'AWS', 'Docker'],
+    technologies: ['Python', 'FastAPI', 'Go (Golang)', 'PostgreSQL', 'MySQL', 'DynamoDB', 'AWS', 'Docker'],
   },
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Lenguajes',
-    items: ['Python', 'Go', 'TypeScript', 'JavaScript', 'PHP', 'Java', 'Rust', 'SQL'],
+    items: ['Python', 'Go (Golang)', 'TypeScript', 'JavaScript', 'PHP', 'SQL', 'Java', 'Rust', 'HTML', 'CSS'],
   },
   {
     title: 'Backend',
@@ -147,6 +160,7 @@ export const skillGroups: SkillGroup[] = [
       'Symfony',
       'API Platform',
       'Fiber',
+      'APIs REST',
       'GraphQL',
       'gRPC',
       'WebSockets',
@@ -154,19 +168,57 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: 'Frontend',
-    items: ['React', 'Next.js', 'React Native', 'Tailwind CSS', 'Bootstrap', 'Redux', 'Zustand'],
+    items: [
+      'React',
+      'Next.js',
+      'React Native',
+      'React Router',
+      'TanStack Query',
+      'Redux',
+      'Zustand',
+      'Tailwind CSS',
+      'Bootstrap',
+    ],
   },
   {
-    title: 'Infraestructura y DevOps',
-    items: ['AWS', 'Docker', 'Kubernetes', 'Terraform', 'GitHub Actions', 'Linux', 'Nginx'],
+    title: 'Bases de datos',
+    items: ['PostgreSQL', 'MySQL', 'MariaDB', 'MongoDB', 'Redis'],
+  },
+  {
+    title: 'AWS',
+    items: ['Lambda', 'API Gateway', 'EC2', 'ECS', 'S3', 'RDS', 'DynamoDB', 'SQS', 'SNS', 'CloudFront', 'IAM'],
+  },
+  {
+    title: 'DevOps',
+    items: ['Docker', 'Kubernetes', 'Terraform', 'AWS CDK', 'GitHub Actions', 'CI/CD', 'Linux', 'Nginx'],
   },
   {
     title: 'Arquitectura',
-    items: ['Microservicios', 'Arquitectura Hexagonal', 'Arquitectura Limpia', 'Eventos', 'CQRS', 'SOLID'],
+    items: [
+      'Microservicios',
+      'Arquitectura hexagonal',
+      'Arquitectura limpia',
+      'Arquitectura orientada a eventos',
+      'CQRS',
+      'SOLID',
+      'Clean Code',
+    ],
   },
   {
-    title: 'Colaboración',
-    items: ['Git', 'GitHub', 'CodeCommit', 'Agile', 'Scrum'],
+    title: 'Pruebas y calidad',
+    items: ['Pytest', 'Jest', 'Vitest', 'Playwright', 'PHPUnit', 'PHPStan'],
+  },
+  {
+    title: 'Seguridad',
+    items: ['OAuth 2.0', 'JWT', 'Auth0', 'OWASP Top 10'],
+  },
+  {
+    title: 'Herramientas y metodologías',
+    items: ['Git', 'GitHub', 'CodeCommit', 'Claude Code', 'agentes de IA', 'Agile', 'Scrum'],
+  },
+  {
+    title: 'Idiomas',
+    items: ['Español (nativo)', 'Inglés (lectura de documentación técnica)'],
   },
 ];
 
@@ -175,12 +227,12 @@ export const education: EducationItem[] = [
     title: 'Ingeniería de Sistemas e Informática',
     institution: 'Universidad Nacional Santiago Antúnez de Mayolo',
     period: 'Abril 2018 – Diciembre 2023',
-    description: 'Estudiante del décimo superior y becado por méritos académicos.',
+    description: 'Décimo superior y becado por méritos académicos.',
   },
   {
-    title: 'Especializaciones y certificaciones',
+    title: 'Certificaciones',
     institution: 'Udemy, Platzi y Oracle Next Education',
     period: '2022 – Actualidad',
-    description: 'Formación continua en desarrollo Full-Stack, Cloud y AWS.',
+    description: 'Más de 100 certificados en desarrollo Full-Stack, Cloud y AWS. Nivel Legend en Platzi.',
   },
 ];
