@@ -1,6 +1,6 @@
-import { Route } from 'next';
 import { CardSimple } from '../../_components/card-simple';
 import { PaginationComponent } from '../../_components/pagination-component';
+import { ResultTransition } from '../../_components/view-transitions/result-transition';
 import { PaginationInfo } from '../../_types';
 import type { CertificationItem } from '../_services/get-certificates';
 import { Chip } from '@/app/_components/ui';
@@ -13,22 +13,22 @@ interface Props {
 
 export const CertificatesResults = ({ certifications, pagination, q = '' }: Props) => {
   return (
-    <section className='space-y-6 pt-4'>
+    <section className='scroll-mt-32 space-y-6 pt-4 md:scroll-mt-(--nav-height)'>
       {certifications.length > 0 ? (
         <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
           {certifications.map((certification, index) => (
-            <CardSimple
-              key={certification.id}
-              caption='Certificación'
-              title={certification.name}
-              imageSrc={certification.picture.url}
-              href={certification.picture.url as Route}
-              imageCaption={
-                <Chip className='bg-white/90 text-slate-900'>
-                  #{String(pagination.showingStart + index).padStart(2, '0')}
-                </Chip>
-              }
-            />
+            <ResultTransition key={certification.id}>
+              <CardSimple
+                caption='Certificación'
+                title={certification.name}
+                imageSrc={certification.picture.url}
+                imageCaption={
+                  <Chip className='bg-white/90 text-slate-900'>
+                    #{String(pagination.showingStart + index).padStart(2, '0')}
+                  </Chip>
+                }
+              />
+            </ResultTransition>
           ))}
         </div>
       ) : (

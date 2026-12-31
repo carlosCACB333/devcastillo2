@@ -18,7 +18,7 @@ interface Props {
 
 export const NavBar = ({ profile }: Props) => {
   return (
-    <nav className='bg-background/80 sticky top-0 z-50 border-b backdrop-blur-md print:hidden'>
+    <nav className='bg-background/80 sticky top-0 z-50 border-b backdrop-blur-md [view-transition-name:site-header] print:hidden'>
       <div className='mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 sm:px-6 md:h-(--nav-height) md:py-0 lg:px-8'>
         <Link className='flex items-center gap-4' href='/'>
           <Image

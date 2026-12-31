@@ -1,0 +1,145 @@
+/* Animaciones de los componentes de `_components/view-transitions` y del visor de imágenes. */
+
+:root {
+  --vt-exit: 150ms;
+  --vt-enter: 210ms;
+  --vt-move: 350ms;
+}
+
+/* Conserva el hueco de la barra de scroll para que la página no salte al abrir el visor. */
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Los clics pasan a la página mientras dura la animación. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* La navbar se queda quieta y por encima del contenido. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Páginas: a la izquierda al entrar, a la derecha al volver. */
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
+  animation:
+    var(--vt-exit) ease-in both vt-fade reverse,
+    var(--vt-move) ease-in-out both vt-slide reverse;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) ease-in-out both vt-slide;
+}
+::view-transition-old(.nav-forward),
+::view-transition-new(.nav-back) {
+  --vt-offset: -60px;
+}
+::view-transition-new(.nav-forward),
+::view-transition-old(.nav-back) {
+  --vt-offset: 60px;
+}
+
+/* Título del post: se escala sin deformar las letras. */
+::view-transition-group(.post-title) {
+  animation-duration: var(--vt-move);
+  z-index: 10;
+}
+::view-transition-old(.post-title),
+::view-transition-new(.post-title) {
+  width: 100%;
+  height: auto;
+  animation-duration: var(--vt-move);
+}
+
+/* Resultados de búsqueda y paginación. */
+::view-transition-new(.result-enter) {
+  animation:
+    var(--vt-enter) ease-out var(--vt-exit) both vt-fade,
+    var(--vt-move) ease-out both vt-rise;
+}
+::view-transition-old(.result-exit) {
+  animation: var(--vt-exit) ease-in both vt-fade reverse;
+}
+::view-transition-group(.result-move) {
+  animation-duration: var(--vt-move);
+}
+
+/* Visor: el fondo aparece mientras la miniatura crece. */
+::view-transition-group(.viewer) {
+  z-index: 200;
+}
+/*
+ * Al abrirlo, React saca la raíz de la animación (solo cambió la tarjeta) y entonces Chrome no pinta el visor
+ * hasta el final. Se vuelve a incluir, sin animarla, para que la página se vea debajo mientras se oscurece.
+ */
+html:has(dialog[open]) {
+  view-transition-name: root !important;
+
+  &::view-transition-group(root) {
+    opacity: 1 !important;
+  }
+  &::view-transition-old(root) {
+    display: none;
+  }
+  &::view-transition-new(root) {
+    animation: none;
+  }
+}
+::view-transition-new(.viewer) {
+  animation: var(--vt-move) ease-out both vt-fade;
+}
+::view-transition-old(.viewer) {
+  animation: var(--vt-move) ease-out both vt-fade reverse;
+}
+::view-transition-group(.image-morph) {
+  animation-duration: var(--vt-move);
+  z-index: 201;
+}
+::view-transition-image-pair(.image-morph) {
+  overflow: clip;
+  border-radius: 1rem;
+}
+::view-transition-old(.image-morph),
+::view-transition-new(.image-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: var(--vt-move);
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-offset);
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

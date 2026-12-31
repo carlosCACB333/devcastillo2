@@ -81,6 +81,13 @@ export const AlertCircleIcon = (props: IconProps) => (
   </Svg>
 );
 
+export const CloseIcon = (props: IconProps) => (
+  <Svg {...props}>
+    <path d='M18 6l-12 12' />
+    <path d='M6 6l12 12' />
+  </Svg>
+);
+
 export const DownloadIcon = (props: IconProps) => (
   <Svg {...props}>
     <path d='M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2' />

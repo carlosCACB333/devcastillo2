@@ -1,5 +1,7 @@
 import { CustomMDX } from '@/app/_components/mdx';
 import { JsonLd } from '@/app/_components/json-ld';
+import { PageTransition } from '@/app/_components/view-transitions/page-transition';
+import { PostTitleTransition } from '@/app/_components/view-transitions/post-title-transition';
 import { appLocale } from '@/app/_config/app';
 import { absoluteUrl, alternatesWith, personJsonLd, siteUrl } from '@/app/_config/seo';
 import { profile } from '@/app/_data/portfolio';
@@ -41,116 +43,121 @@ export default async function BlogPostPage({ params }: PageProps<'/blog/[slug]'>
   const wasUpdated = modifiedAt !== publishedAt;
 
   return (
-    <main className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16'>
-      <ReadingProgress targetId={CONTENT_ID} />
-      <JsonLd
-        data={{
-          '@context': 'https://schema.org',
-          '@graph': [
-            {
-              '@type': 'BlogPosting',
-              '@id': `${postUrl}#article`,
-              headline: post.metadata.title,
-              description: post.metadata.summary,
-              datePublished: publishedAt,
-              dateModified: modifiedAt,
-              image: getPostImage(post),
-              keywords: tags.join(', '),
-              articleSection: tags[0],
-              url: postUrl,
-              mainEntityOfPage: postUrl,
-              inLanguage: appLocale,
-              timeRequired: `PT${readingTime}M`,
-              wordCount: post.content.split(/\s+/).filter(Boolean).length,
-              author: { '@type': 'Person', '@id': personJsonLd['@id'], name: profile.name, url: siteUrl },
-              publisher: { '@type': 'Person', '@id': personJsonLd['@id'], name: profile.name },
-            },
-            {
-              '@type': 'BreadcrumbList',
-              itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Inicio', item: absoluteUrl('/') },
-                { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
-                { '@type': 'ListItem', position: 3, name: post.metadata.title, item: postUrl },
-              ],
-            },
-          ],
-        }}
-      />
-      <div>
-        <div className='lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-24'>
-          <article className='mx-auto w-full max-w-3xl min-w-0'>
-            <header id='top' className='scroll-mt-32'>
-              <Link
-                href='/blog'
-                className='text-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors'
-              >
-                <span aria-hidden='true'>←</span> Blog
-              </Link>
+    <PageTransition>
+      <main className='mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-16'>
+        <ReadingProgress targetId={CONTENT_ID} />
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'BlogPosting',
+                '@id': `${postUrl}#article`,
+                headline: post.metadata.title,
+                description: post.metadata.summary,
+                datePublished: publishedAt,
+                dateModified: modifiedAt,
+                image: getPostImage(post),
+                keywords: tags.join(', '),
+                articleSection: tags[0],
+                url: postUrl,
+                mainEntityOfPage: postUrl,
+                inLanguage: appLocale,
+                timeRequired: `PT${readingTime}M`,
+                wordCount: post.content.split(/\s+/).filter(Boolean).length,
+                author: { '@type': 'Person', '@id': personJsonLd['@id'], name: profile.name, url: siteUrl },
+                publisher: { '@type': 'Person', '@id': personJsonLd['@id'], name: profile.name },
+              },
+              {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                  { '@type': 'ListItem', position: 1, name: 'Inicio', item: absoluteUrl('/') },
+                  { '@type': 'ListItem', position: 2, name: 'Blog', item: absoluteUrl('/blog') },
+                  { '@type': 'ListItem', position: 3, name: post.metadata.title, item: postUrl },
+                ],
+              },
+            ],
+          }}
+        />
+        <div>
+          <div className='lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-24'>
+            <article className='mx-auto w-full max-w-3xl min-w-0'>
+              <header id='top' className='scroll-mt-32'>
+                <Link
+                  href='/blog'
+                  transitionTypes={['nav-back']}
+                  className='text-muted hover:text-foreground inline-flex items-center gap-1.5 text-sm transition-colors'
+                >
+                  <span aria-hidden='true'>←</span> Blog
+                </Link>
 
-              <div className='text-muted mt-10 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm'>
-                <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
-                <span aria-hidden='true'>·</span>
-                <span>{readingTime} min de lectura</span>
-                {wasUpdated ? (
-                  <>
-                    <span aria-hidden='true'>·</span>
-                    <span>
-                      Actualizado el <time dateTime={modifiedAt}>{formatDate(modifiedAt)}</time>
-                    </span>
-                  </>
-                ) : null}
-              </div>
-
-              <h1 className='mt-4 text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl'>
-                {post.metadata.title}
-              </h1>
-
-              {post.metadata.summary ? (
-                <p className='text-foreground-2 mt-6 text-lg leading-8 text-pretty'>{post.metadata.summary}</p>
-              ) : null}
-
-              {tags.length > 0 ? (
-                <ul aria-label='Etiquetas' className='mt-6 flex flex-wrap gap-2'>
-                  {tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className='text-foreground-2 rounded-full border border-(--app-border) px-3 py-1 text-xs'
-                    >
-                      {tag}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              <div className='mt-8 flex items-center gap-3 border-b border-(--app-border) pb-8'>
-                <Image src={profile.avatarUrl} alt='' width={36} height={36} className='rounded-full' />
-                <div className='text-sm leading-tight'>
-                  <p className='font-medium'>{profile.name}</p>
-                  <p className='text-muted'>{profile.role.split('|')[0].trim()}</p>
+                <div className='text-muted mt-10 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm'>
+                  <time dateTime={publishedAt}>{formatDate(publishedAt)}</time>
+                  <span aria-hidden='true'>·</span>
+                  <span>{readingTime} min de lectura</span>
+                  {wasUpdated ? (
+                    <>
+                      <span aria-hidden='true'>·</span>
+                      <span>
+                        Actualizado el <time dateTime={modifiedAt}>{formatDate(modifiedAt)}</time>
+                      </span>
+                    </>
+                  ) : null}
                 </div>
+
+                <PostTitleTransition slug={post.slug}>
+                  <h1 className='mt-4 w-fit text-4xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-5xl'>
+                    {post.metadata.title}
+                  </h1>
+                </PostTitleTransition>
+
+                {post.metadata.summary ? (
+                  <p className='text-foreground-2 mt-6 text-lg leading-8 text-pretty'>{post.metadata.summary}</p>
+                ) : null}
+
+                {tags.length > 0 ? (
+                  <ul aria-label='Etiquetas' className='mt-6 flex flex-wrap gap-2'>
+                    {tags.map((tag) => (
+                      <li
+                        key={tag}
+                        className='text-foreground-2 rounded-full border border-(--app-border) px-3 py-1 text-xs'
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                <div className='mt-8 flex items-center gap-3 border-b border-(--app-border) pb-8'>
+                  <Image src={profile.avatarUrl} alt='' width={36} height={36} className='rounded-full' />
+                  <div className='text-sm leading-tight'>
+                    <p className='font-medium'>{profile.name}</p>
+                    <p className='text-muted'>{profile.role.split('|')[0].trim()}</p>
+                  </div>
+                </div>
+              </header>
+
+              <div className='mt-8 lg:hidden'>
+                <TableOfContentsMobile items={toc} targetId={CONTENT_ID} />
               </div>
-            </header>
 
-            <div className='mt-8 lg:hidden'>
-              <TableOfContentsMobile items={toc} targetId={CONTENT_ID} />
-            </div>
+              <div id={CONTENT_ID} className='prose mt-4'>
+                <CustomMDX source={post.content} />
+              </div>
 
-            <div id={CONTENT_ID} className='prose mt-4'>
-              <CustomMDX source={post.content} />
-            </div>
+              <RelatedPosts posts={related} />
+            </article>
 
-            <RelatedPosts posts={related} />
-          </article>
-
-          <aside className='hidden lg:block'>
-            {/* top = navbar + borde + padding superior (lg:py-16): coincide con la posición inicial, así no se desplaza. */}
-            <div className='sticky top-(--toc-top) [--toc-max-height:calc(100vh-var(--toc-top)-2rem)] [--toc-top:calc(var(--nav-height)+1px+4rem)]'>
-              <TableOfContents items={toc} targetId={CONTENT_ID} />
-            </div>
-          </aside>
+            <aside className='hidden lg:block'>
+              {/* top = navbar + borde + padding superior (lg:py-16): coincide con la posición inicial, así no se desplaza. */}
+              <div className='sticky top-(--toc-top) [--toc-max-height:calc(100vh-var(--toc-top)-2rem)] [--toc-top:calc(var(--nav-height)+1px+4rem)]'>
+                <TableOfContents items={toc} targetId={CONTENT_ID} />
+              </div>
+            </aside>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </PageTransition>
   );
 }
 
@@ -165,7 +172,11 @@ const RelatedPosts = ({ posts }: { posts: BlogPost[] }) => {
       <ul className='mt-4 divide-y divide-(--app-border)'>
         {posts.map((post) => (
           <li key={post.slug}>
-            <Link href={`/blog/${post.slug}` as Route} className='group flex items-baseline justify-between gap-6 py-5'>
+            <Link
+              href={`/blog/${post.slug}` as Route}
+              transitionTypes={['nav-forward']}
+              className='group flex items-baseline justify-between gap-6 py-5'
+            >
               <span className='space-y-1'>
                 <span className='group-hover:text-foreground block font-medium text-balance transition-colors'>
                   {post.metadata.title}

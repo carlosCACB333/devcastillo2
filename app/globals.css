@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './_components/ui/styles.css';
+@import './_styles/view-transitions.css';
 
 /* `dark:` sigue la clase que pone next-themes, no la preferencia del sistema. */
 @custom-variant dark (&:where(.dark, .dark *));
