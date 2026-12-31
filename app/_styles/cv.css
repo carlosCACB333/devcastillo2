@@ -2,6 +2,10 @@
 
 /* Hoja de papel: siempre clara, también en modo oscuro. */
 .cv {
+  /* Fuente del sistema: con Geist, el PDF pierde los espacios al extraer el texto y los filtros ATS no lo leen bien. */
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, Cantarell, 'Helvetica Neue', Arial,
+    sans-serif;
   --prose-heading: #111;
   --prose-body: #222;
   --prose-muted: #555;
