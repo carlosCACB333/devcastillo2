@@ -79,7 +79,21 @@
 
   body {
     min-height: 100vh;
+    background: var(--background);
+  }
+
+  /* Fondo fijo a la pantalla: puesto en el body se repetía cada 100vh y dejaba una raya al bajar. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -20;
     background: var(--app-body-bg);
+    pointer-events: none;
+
+    @media print {
+      display: none;
+    }
   }
 
   ::selection {
